@@ -31,6 +31,7 @@ export default function RegisterPage() {
     }
 
     setError("");
+    setErrors({});
     setIsLoading(true);
     try {
       await register(name, email, password, passwordConfirmation);

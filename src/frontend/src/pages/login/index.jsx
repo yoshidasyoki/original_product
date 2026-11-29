@@ -12,26 +12,52 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
 
+    // フロント側のバリデーションチェック
+    const validationErrors = validate();
+    if (Object.keys(validationErrors).length > 0) {
+      setError("ログインに失敗しました");
+      setErrors(validationErrors);
+      return;
+    }
+
     setError("");
+    setErrors({});
     setIsLoading(true);
 
     try {
       await login(email, password);
       navigate("/");
     } catch (error) {
-      console.error("エラー詳細:", error);
-      console.error("ステータスコード:", error.response?.status);
-      console.error("レスポンスデータ:", error.response?.data);
+      console.error(error);
+      if (error.response?.status === 422) {
+        setErrors(error.response.errors ?? {});
+      }
 
-      setError(error.response?.data?.message ?? "ログインに失敗しました。");
+      setError("ログインに失敗しました");
     } finally {
       setIsLoading(false);
     }
+  }
+
+  // フロント側でのバリデーションチェック項目を定義
+  function validate() {
+    const validationErrors = {};
+
+    if (!email.trim()) {
+      validationErrors.email = ["メールアドレスは必須です。"];
+    }
+
+    if (!password.trim()) {
+      validationErrors.password = ["パスワードは必須です。"];
+    }
+
+    return validationErrors;
   }
 
   // 入力欄のCSSデザインを定義
@@ -53,13 +79,17 @@ export default function LoginPage() {
           </div>
 
           {error && (
-            <p className="text-red-600 text-sm" role="alert">
-              {error}
-            </p>
+            <div
+              className="
+              bg-red-50 border border-red-600 rounded-sm py-2 mb-4 text-center
+              text-red-600 text-sm"
+            >
+              <p>{error}</p>
+            </div>
           )}
 
           {/* ログインフォーム */}
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} noValidate className="space-y-5">
             <div>
               <label htmlFor="email" className="block text-sm mb-2">
                 メールアドレス
@@ -73,6 +103,10 @@ export default function LoginPage() {
                 required
                 className={inputClassName}
               />
+
+              {errors.email && (
+                <p className="text-red-600 text-xs mt-1">{errors.email[0]}</p>
+              )}
             </div>
 
             <div>
@@ -88,6 +122,10 @@ export default function LoginPage() {
                 required
                 className={inputClassName}
               />
+
+              {errors.password && (
+                <p className="text-red-600 text-xs mt-1">{errors.password[0]}</p>
+              )}
             </div>
 
             {/* ログインボタン */}
