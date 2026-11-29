@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 162 129">
+<g fill="white" stroke="#080808" stroke-width="2.6" stroke-linejoin="round">
+<path d="M8 23 Q39 -4 77 23 Q112 -4 146 23 L146 120 Q111 106 77 120 Q42 106 8 120 Z"/>
+<path d="M77 23V120" fill="none"/>
+</g>
+<g fill="#4b4c4e">
+<path d="M129 29 L137 21 Q143 16 149 22 L155 28 Q162 35 156 41 L149 48 Z"/>
+<path fill-rule="evenodd" d="M125 34 L144 53 L112 85 L90 92 Q85 93 86 88 L92 67 Z M99 69 L94 84 L109 79 Z"/>
+</g>
+</svg>
