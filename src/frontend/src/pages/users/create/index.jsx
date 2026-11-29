@@ -1,8 +1,77 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
+
+import register from "../../../api/users";
 import Button from "../../../components/Button";
 
 export default function RegisterPage() {
+  const navigate = useNavigate();
+
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [passwordConfirmation, setPasswordConfirmation] = useState("");
+
+  const [error, setError] = useState(""); // 全体のエラーを格納
+  const [errors, setErrors] = useState({}); // email, passwordなど個別のエラーを格納
+
+  const [isLoading, setIsLoading] = useState(false);
+
+  // アカウント作成の処理
+  async function handleSubmit(e) {
+    e.preventDefault();
+
+    // フロント側のバリデーションチェック
+    const validationErrors = validate();
+    if (Object.keys(validationErrors).length > 0) {
+      setError("処理に失敗しました");
+      setErrors(validationErrors);
+      return;
+    }
+
+    setError("");
+    setIsLoading(true);
+    try {
+      await register(name, email, password, passwordConfirmation);
+      navigate("/login");
+    } catch (error) {
+      if (error.response?.status === 422) {
+        setErrors(error.response.errors ?? {});
+      }
+      setError("処理に失敗しました");
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  // フロント側でのバリデーションチェック項目を定義
+  function validate() {
+    const validationErrors = {};
+
+    if (!name.trim()) {
+      validationErrors.name = ["ユーザー名を入力してください。"];
+    } else if (name.length > 50) {
+      validationErrors.name = ["ユーザー名は50文字以内で入力してください。"];
+    }
+
+    if (!email.trim()) {
+      validationErrors.email = ["メールアドレスを入力してください。"];
+    }
+
+    if (password.length < 8) {
+      validationErrors.password = ["パスワードは8文字以上で入力してください。"];
+    } else if (password.length > 50) {
+      validationErrors.password = [
+        "パスワードは50文字以内で入力してください。",
+      ];
+    } else if (password !== passwordConfirmation) {
+      validationErrors.password = ["パスワードと確認用の入力が一致しません。"];
+    }
+
+    return validationErrors;
+  }
+
   const inputClassName = `
     w-full border border-gray-300 rounded-md
     px-3 py-2 outline-none
@@ -22,8 +91,18 @@ export default function RegisterPage() {
             <p className="text-sm text-gray-400 mt-3">新しいアカウントを作成</p>
           </div>
 
+          {error && (
+            <div
+              className="
+              bg-red-50 border border-red-600 rounded-sm py-2 mb-4 text-center
+              text-red-600 text-sm"
+            >
+              <p>{error}</p>
+            </div>
+          )}
+
           {/* 新規登録フォーム */}
-          <form className="space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
             {/* ユーザ名 */}
             <div>
               <label htmlFor="name" className={labelClassName}>
@@ -33,10 +112,15 @@ export default function RegisterPage() {
                 id="name"
                 name="name"
                 type="text"
-                autoComplete="username"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
                 required
                 className={inputClassName}
               />
+
+              {errors.name && (
+                <p className="text-red-600 text-xs mt-1">{errors.name[0]}</p>
+              )}
             </div>
 
             {/* メールアドレス */}
@@ -48,10 +132,15 @@ export default function RegisterPage() {
                 id="email"
                 name="email"
                 type="email"
-                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 required
                 className={inputClassName}
               />
+
+              {errors.email && (
+                <p className="text-red-600 text-xs mt-1">{errors.email[0]}</p>
+              )}
             </div>
 
             {/* パスワード */}
@@ -63,10 +152,17 @@ export default function RegisterPage() {
                 id="password"
                 name="password"
                 type="password"
-                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 required
                 className={inputClassName}
               />
+
+              {errors.password && (
+                <p className="text-red-600 text-xs mt-1">
+                  {errors.password[0]}
+                </p>
+              )}
             </div>
 
             {/* パスワード確認 */}
@@ -78,7 +174,8 @@ export default function RegisterPage() {
                 id="password_confirmation"
                 name="password_confirmation"
                 type="password"
-                autoComplete="new-password"
+                value={passwordConfirmation}
+                onChange={(e) => setPasswordConfirmation(e.target.value)}
                 required
                 className={inputClassName}
               />
@@ -86,10 +183,7 @@ export default function RegisterPage() {
 
             {/* 新規登録ボタン */}
             <div className="pt-3">
-              <Button
-                type="submit"
-                className="w-full py-2"
-              >
+              <Button type="submit" className="w-full py-2">
                 新規登録
               </Button>
             </div>

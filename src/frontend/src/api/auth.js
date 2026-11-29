@@ -1,28 +1,21 @@
-import api from "./axios";
+import request from "./fetchClient";
 
 // ログイン
 export async function login(email, password) {
-  await api.get("/sanctum/csrf-cookie");
+  await request("/sanctum/csrf-cookie");
 
-  const response = await api.post("/api/login", {
+  return await request("/api/login", "POST", {
     email,
     password,
   });
-
-  console.log(response.data);
-  return response.data;
 }
 
 // ログインユーザー情報の取得
 export async function getMe() {
-  const response = await api.get("/api/me");
-
-  return response.data;
+  return await request("/api/me");
 }
 
 // ログアウト
 export async function logout() {
-  const response = await api.post("/api/logout");
-
-  return response.data;
+  return await request("/api/logout", "POST");
 }
