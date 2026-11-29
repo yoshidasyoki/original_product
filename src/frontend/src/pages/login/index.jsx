@@ -1,0 +1,133 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
+
+import { useAuth } from "../../contexts/AuthContext";
+import Button from "../../components/Button.jsx";
+
+export default function LoginPage() {
+  const navigate = useNavigate();
+  const { login } = useAuth();
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+
+    setError("");
+    setIsLoading(true);
+
+    try {
+      await login(email, password);
+
+      navigate("/");
+    } catch (error) {
+      console.error("エラー詳細:", error);
+      console.error("ステータスコード:", error.response?.status);
+      console.error("レスポンスデータ:", error.response?.data);
+
+      setError(error.response?.data?.message ?? "ログインに失敗しました。");
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  // 入力欄のCSSデザインを定義
+  const inputClassName = `
+    w-full border border-gray-300 rounded-md
+    px-3 py-2 outline-none
+    focus:ring-1 focus:ring-gray-300
+  `;
+
+  return (
+    <main className="min-h-screen flex flex-col items-center justify-center bg-theme-50 px-6 py-12">
+      <div className="w-full max-w-md">
+        {/* ログインカード */}
+        <div className="bg-white border border-gray-300 rounded-2xl px-6 sm:px-14 py-10">
+          {/* タイトル */}
+          <div className="text-center mb-8">
+            <h1 className="text-3xl text-theme-700 font-medium">Sign In</h1>
+            <p className="text-sm text-gray-400 mt-3">アカウントにログイン</p>
+          </div>
+
+          {error && (
+            <p className="text-red-600 text-sm" role="alert">
+              {error}
+            </p>
+          )}
+
+          {/* ログインフォーム */}
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div>
+              <label htmlFor="email" className="block text-sm mb-2">
+                メールアドレス
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className={inputClassName}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="password" className="block text-sm mb-2">
+                パスワード
+              </label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className={inputClassName}
+              />
+            </div>
+
+            {/* ログインボタン */}
+            <div className="pt-4">
+              <Button
+                type="submit"
+                disabled={isLoading}
+                className="w-full py-2"
+              >
+                {isLoading ? "ログイン中..." : "ログイン"}
+              </Button>
+            </div>
+          </form>
+
+          {/* 新規登録へのリンク */}
+          <div className="border-t border-gray-200 mt-6 pt-4 text-center">
+            <p className="text-xs text-gray-400 mb-1">
+              アカウントをお持ちでない方
+            </p>
+            <Link
+              to="/users/create"
+              className="text-sm text-theme-400 underline hover:text-theme-700"
+            >
+              新規登録はこちら
+            </Link>
+          </div>
+        </div>
+
+        {/* トップページへのリンク */}
+        <div className="flex justify-center mt-5">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700 "
+          >
+            <ArrowLeft size={16} />
+            トップページへ戻る
+          </Link>
+        </div>
+      </div>
+    </main>
+  );
+}
