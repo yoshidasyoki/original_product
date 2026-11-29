@@ -301,7 +301,7 @@ AWSインフラ設計について以下の構成を想定
   "name": "testuser",
   "email": "testuser@example.com",
   "password": "password123",
-  "password_confirmation": "password123"
+  "passwordConfirmation": "password123"
 }
 ```
 
