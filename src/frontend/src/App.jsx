@@ -9,6 +9,7 @@ import UserCratePage from "./pages/users/create";
 import AccountEditPage from "./pages/mypage/account/edit";
 import PasswordEditPage from "./pages/mypage/password";
 import AccountDeletePage from "./pages/mypage/account/delete";
+import LearningPage from "./pages/learning";
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
       <Route element={<MainLayout />}>
         {/* ログイン状態によらずアクセス可能 */}
         <Route path="/" element={<HomePage />} />
+        <Route path="/learning" element={<LearningPage />} />
 
         {/* ログイン状態でのみアクセス可能 */}
         <Route element={<ProtectedRoute />}>
