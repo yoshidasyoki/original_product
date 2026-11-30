@@ -1,12 +1,11 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 
 import { useAuth } from "../../contexts/AuthContext";
 import Button from "../../components/Button.jsx";
 
 export default function LoginPage() {
-  const navigate = useNavigate();
   const { login } = useAuth();
 
   const [email, setEmail] = useState("");
@@ -33,7 +32,6 @@ export default function LoginPage() {
 
     try {
       await login(email, password);
-      navigate("/");
     } catch (error) {
       console.error(error);
       if (error.response?.status === 422) {
@@ -125,7 +123,9 @@ export default function LoginPage() {
               />
 
               {errors.password && (
-                <p className="text-red-600 text-xs mt-1">{errors.password[0]}</p>
+                <p className="text-red-600 text-xs mt-1">
+                  {errors.password[0]}
+                </p>
               )}
             </div>
 

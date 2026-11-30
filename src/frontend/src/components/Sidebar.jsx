@@ -100,7 +100,7 @@ export default function Sidebar({ isOpen, onClose }) {
         id="sidebar"
         className={`
           fixed top-0 bottom-0 left-0 z-50
-          w-[65vw] sm:w-120 max-w-full
+          w-[65vw] sm:w-100 max-w-full
           bg-white text-gray-700
           overflow-y-auto px-5 sm:px-8 py-6
           transition-transform duration-300 ease-in-out

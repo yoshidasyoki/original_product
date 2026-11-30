@@ -9,11 +9,7 @@ import Button from "../../../../components/Button";
 export default function AccountEditPage() {
   const { user } = useAuth();
 
-  if (!user) {
-    return null;
-  }
-
-  return <AccountEditForm user={user} />;
+  return <AccountEditForm user={user ?? {}} />;
 }
 
 function AccountEditForm({ user }) {
