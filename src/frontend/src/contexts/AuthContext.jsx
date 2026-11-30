@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
-import { login as loginApi, logout as logoutApi, getMe } from "../api/auth";
+import { login as loginApi, logout as logoutApi } from "../api/auth";
+import { getLoggedInUser } from "../api/account";
 
 const AuthContext = createContext(null);
 
@@ -11,7 +12,7 @@ export function AuthProvider({ children }) {
   // 初回表示時にログイン状態を確認
   async function fetchUser() {
     try {
-      const response = await getMe();
+      const response = await getLoggedInUser();
       setUser(response.data);
     } catch (error) {
       setUser(null);
@@ -32,13 +33,18 @@ export function AuthProvider({ children }) {
   async function login(email, password) {
     await loginApi(email, password);
 
-    const response = await getMe();
+    const response = await getLoggedInUser();
     setUser(response.data);
   }
 
-  // ログアウト
+  // ログアウト処理
   async function logout() {
     await logoutApi();
+    clearAuth();
+  }
+
+  // React側の認証情報をクリア
+  function clearAuth() {
     setUser(null);
   }
 
@@ -50,6 +56,7 @@ export function AuthProvider({ children }) {
         isAuthenticated: user !== null,
         login,
         logout,
+        clearAuth,
       }}
     >
       {children}

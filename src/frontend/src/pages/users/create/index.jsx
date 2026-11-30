@@ -51,9 +51,9 @@ export default function RegisterPage() {
     const validationErrors = {};
 
     if (!name.trim()) {
-      validationErrors.name = ["ユーザー名を入力してください。"];
+      validationErrors.name = ["ユーザ名を入力してください。"];
     } else if (name.length > 50) {
-      validationErrors.name = ["ユーザー名は50文字以内で入力してください。"];
+      validationErrors.name = ["ユーザ名は50文字以内で入力してください。"];
     }
 
     if (!email.trim()) {

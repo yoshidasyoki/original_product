@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\JsonResponse;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\User\DestroyRequest;
 use App\Http\Requests\User\UpdateInfoRequest;
 use App\Http\Requests\User\UpdatePasswordRequest;
 use App\Http\Resources\UserResource;
@@ -71,9 +72,20 @@ class AccountsController extends Controller
         ], 200);
     }
 
-    public function destroy(Request $request)
+    public function destroy(DestroyRequest $request)
     {
+        $form = $request->validated();
         $user = $request->user();
+
+        if (!Hash::check($form['password'], $user->password)) {
+            return response()->json([
+                'message' => 'The provided data is invalid.',
+                'errors' => [
+                    'password' => ['パスワードが一致しません。'],
+                ]
+            ], 422);
+        }
+
         $user->delete();
 
         Auth::guard('web')->logout();
