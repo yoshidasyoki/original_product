@@ -2,9 +2,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CircleAlert } from "lucide-react";
 
-import { useAuth } from "../../../contexts/AuthContext";
-import { updateAccountInfo } from "../../../api/account";
-import Button from "../../../components/Button";
+import { useAuth } from "../../../../contexts/AuthContext";
+import { updateAccountInfo } from "../../../../api/account";
+import Button from "../../../../components/Button";
 
 export default function AccountEditPage() {
   const { user } = useAuth();
@@ -30,10 +30,6 @@ function AccountEditForm({ user }) {
   async function handleSubmit(e) {
     e.preventDefault();
 
-    setError("");
-    setErrors({});
-    setIsLoading(true);
-
     // フロント側のバリデーションチェック
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
@@ -41,6 +37,10 @@ function AccountEditForm({ user }) {
       setErrors(validationErrors);
       return;
     }
+
+    setError("");
+    setErrors({});
+    setIsLoading(true);
 
     try {
       await updateAccountInfo(name, email, password);
@@ -53,6 +53,7 @@ function AccountEditForm({ user }) {
 
       setError("処理に失敗しました");
     } finally {
+      setPassword("");
       setIsLoading(false);
     }
   }
