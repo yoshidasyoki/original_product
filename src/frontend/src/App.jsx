@@ -4,12 +4,14 @@ import MainLayout from "./layouts/MainLayout";
 import HomePage from "./pages/home";
 import LoginPage from "./pages/login";
 import UserCratePage from "./pages/users/create";
+import AccountEditPage from "./pages/mypage/accountEdit";
 
 export default function App() {
   return (
     <Routes>
       <Route element={<MainLayout />}>
         <Route path="/" element={<HomePage />} />
+        <Route path="/mypage/account" element={<AccountEditPage />} />
       </Route>
 
       <Route path="/login" element={<LoginPage />} />
