@@ -24,3 +24,9 @@ export async function updatePassword(
     password_confirmation: passwordConfirmation,
   });
 }
+
+export async function deleteAccount(password) {
+  return await request("/api/me", "DELETE", {
+    password,
+  });
+}

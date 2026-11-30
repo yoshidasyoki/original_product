@@ -37,9 +37,14 @@ export function AuthProvider({ children }) {
     setUser(response.data);
   }
 
-  // ログアウト
+  // ログアウト処理
   async function logout() {
     await logoutApi();
+    clearAuth();
+  }
+
+  // React側の認証情報をクリア
+  function clearAuth() {
     setUser(null);
   }
 
@@ -51,6 +56,7 @@ export function AuthProvider({ children }) {
         isAuthenticated: user !== null,
         login,
         logout,
+        clearAuth,
       }}
     >
       {children}
