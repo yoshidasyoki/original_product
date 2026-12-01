@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 
-import { useAuth } from "../../contexts/AuthContext";
-import { getLearningProgress } from "../../api/learningProgress";
+import { useAuth } from "../../../contexts/AuthContext";
+import { getLearningProgress } from "../../../api/learningProgress";
 import CurriculumCard from "./CurriculumCard";
 
 const curriculums = [
@@ -51,7 +51,7 @@ const curriculums = [
   },
 ];
 
-export default function LearningPage() {
+export default function LearningListPage() {
   const { isAuthenticated, isLoading: isAuthLoading, user } = useAuth();
 
   const [learningProgress, setLearningProgress] = useState({});

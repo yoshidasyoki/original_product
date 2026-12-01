@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Check, Minus, ArrowRight, ExternalLink } from "lucide-react";
 
-import Button from "../../components/Button";
+import Button from "../../../components/Button";
 
 export default function CurriculumCard({
   curriculum,
