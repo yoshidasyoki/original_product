@@ -6,6 +6,7 @@ import GuestRoute from "./routes/GuestRoute";
 import HomePage from "./pages/home";
 import LoginPage from "./pages/login";
 import UserCratePage from "./pages/users/create";
+import MyPage from "./pages/mypage/top";
 import AccountEditPage from "./pages/mypage/account/edit";
 import PasswordEditPage from "./pages/mypage/password";
 import AccountDeletePage from "./pages/mypage/account/delete";
@@ -24,6 +25,7 @@ export default function App() {
 
         {/* ログイン状態でのみアクセス可能 */}
         <Route element={<ProtectedRoute />}>
+          <Route path="/mypage" element={<MyPage />} />
           <Route path="/mypage/account" element={<AccountEditPage />} />
           <Route path="/mypage/password" element={<PasswordEditPage />} />
           <Route path="/mypage/withdrawal" element={<AccountDeletePage />} />

@@ -66,7 +66,7 @@ export default function LearningProgressEditPage() {
 
       await updateLearningProgress(requestData);
 
-      navigate("/");
+      navigate("/mypage");
     } catch (error) {
       setError(
         "学習状況の更新に失敗しました。",
@@ -182,7 +182,7 @@ export default function LearningProgressEditPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-12">
               <Button
                 type="button"
-                onClick={() => navigate("/account")}
+                to="/mypage"
                 borderColor="border-gray-300"
                 bgColor="bg-gray-100"
                 textColor="text-gray-700"
