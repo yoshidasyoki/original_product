@@ -14,6 +14,7 @@ import LearningListPage from "./pages/learning/list";
 import LearningProgressEditPage from "./pages/learning/edit";
 import Step1Page from "./pages/learning/step1";
 import Step3Page from "./pages/learning/step3";
+import Step4Page from "./pages/learning/step4";
 
 export default function App() {
   return (
@@ -24,6 +25,7 @@ export default function App() {
         <Route path="/learning" element={<LearningListPage />} />
         <Route path="/learning/step1" element={<Step1Page />} />
         <Route path="/learning/step3" element={<Step3Page />} />
+        <Route path="/learning/step4" element={<Step4Page />} />
 
         {/* ログイン状態でのみアクセス可能 */}
         <Route element={<ProtectedRoute />}>

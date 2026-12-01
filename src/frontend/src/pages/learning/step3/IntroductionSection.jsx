@@ -23,6 +23,13 @@ const simulations = [
 export default function IntroductionSection() {
   return (
     <section className="space-y-8">
+      <div className="w-fit mx-auto mb-12">
+        <p className="text-theme-700 font-bold text-sm">STEP03</p>
+        <h1 className="text-2xl md:text-3xl font-medium mt-1">
+          シミュレーションで将来の資産を予測しよう
+        </h1>
+      </div>
+
       <p className="text-sm leading-relaxed">
         積立投資を続けると、将来どれくらいの資産を形成できるのでしょうか。
         <br />
