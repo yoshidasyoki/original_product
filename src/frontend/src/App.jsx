@@ -10,6 +10,7 @@ import AccountEditPage from "./pages/mypage/account/edit";
 import PasswordEditPage from "./pages/mypage/password";
 import AccountDeletePage from "./pages/mypage/account/delete";
 import LearningListPage from "./pages/learning/list";
+import LearningProgressEditPage from "./pages/learning/edit";
 import Step1Page from "./pages/learning/step1";
 
 export default function App() {
@@ -26,6 +27,7 @@ export default function App() {
           <Route path="/mypage/account" element={<AccountEditPage />} />
           <Route path="/mypage/password" element={<PasswordEditPage />} />
           <Route path="/mypage/withdrawal" element={<AccountDeletePage />} />
+          <Route path="/mypage/learning" element={<LearningProgressEditPage />} />
         </Route>
       </Route>
 
