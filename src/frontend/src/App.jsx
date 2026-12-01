@@ -13,6 +13,7 @@ import AccountDeletePage from "./pages/mypage/account/delete";
 import LearningListPage from "./pages/learning/list";
 import LearningProgressEditPage from "./pages/learning/edit";
 import Step1Page from "./pages/learning/step1";
+import Step3Page from "./pages/learning/step3";
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/learning" element={<LearningListPage />} />
         <Route path="/learning/step1" element={<Step1Page />} />
+        <Route path="/learning/step3" element={<Step3Page />} />
 
         {/* ログイン状態でのみアクセス可能 */}
         <Route element={<ProtectedRoute />}>

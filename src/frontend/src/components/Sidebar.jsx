@@ -38,7 +38,7 @@ const learningLinks = [
   {
     step: "STEP 03",
     title: "投資シミュレーション",
-    to: "/simulation",
+    to: "/learning/step3",
     icon: ChartNoAxesCombined,
   },
   {

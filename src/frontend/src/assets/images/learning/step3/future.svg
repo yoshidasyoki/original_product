@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" role="img" aria-label="将来の資産形成のイメージ">
+<defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#398467" stop-opacity=".22"/><stop offset="1" stop-color="#398467" stop-opacity=".04"/></linearGradient></defs>
+<g stroke="#e1e5e3" stroke-width="1"><path d="M20 45H340 M20 90H340 M20 135H340 M20 180H340"/></g>
+<path d="M20 180 C100 168 150 143 210 106 S300 48 340 22 L340 180Z" fill="url(#fill)"/>
+<path d="M20 180 L340 103" fill="none" stroke="#a0aaa5" stroke-width="2" stroke-dasharray="5 5"/>
+<path d="M20 180 C100 168 150 143 210 106 S300 48 340 22" fill="none" stroke="#398467" stroke-width="3.5" stroke-linecap="round"/>
+<g font-family="sans-serif" font-size="12"><text x="335" y="15" text-anchor="end" fill="#398467">想定資産額</text><text x="332" y="126" text-anchor="end" fill="#89958e">元本</text><text x="340" y="201" text-anchor="end" fill="#555">運用期間</text></g>
+</svg>
