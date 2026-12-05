@@ -31,14 +31,14 @@ const learningLinks = [
   {
     step: "STEP 02",
     title: "家計簿管理",
-    to: "/household",
+    to: "/learning/step2",
     icon: PiggyBank,
     note: "※ ログインが必要です",
   },
   {
     step: "STEP 03",
     title: "投資シミュレーション",
-    to: "/simulation",
+    to: "/learning/step3",
     icon: ChartNoAxesCombined,
   },
   {

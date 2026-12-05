@@ -33,7 +33,7 @@ class TransactionsController extends Controller
             ->with('householdCategory')
             ->where('user_id', $request->user()->id)
             ->whereBetween('record_date', [$startDate, $endDate])
-            ->orderByDesc('record_date')
+            ->orderBy('record_date', 'desc')
             ->get();
 
         $income = $transactions

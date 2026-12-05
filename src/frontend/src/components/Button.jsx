@@ -16,8 +16,7 @@ export default function Button({
 }) {
   const buttonClassName = `
     inline-flex items-center justify-center gap-3
-    border rounded-lg
-    font-medium cursor-pointer
+    border rounded-lg font-medium
     transition-colors duration-200
     ${borderColor}
     ${bgColor}
@@ -26,6 +25,7 @@ export default function Button({
     ${hoverBgColor}
     ${hoverTextColor}
     ${className}
+    ${disabled ? "cursor-not-allowed" : "cursor-pointer"}
   `;
 
   if (to) {
