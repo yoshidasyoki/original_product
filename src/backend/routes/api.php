@@ -11,6 +11,7 @@ use App\Http\Controllers\Me\AccountsController;
 use App\Http\Controllers\Me\LearningProgressController;
 use App\Http\Controllers\Household\CategoriesController;
 use App\Http\Controllers\Household\TransactionsController;
+use App\Http\Controllers\Household\SummariesController;
 use App\Http\Controllers\Investment\PastSimulationsController;
 use App\Http\Controllers\Investment\ProductsController;
 
@@ -49,6 +50,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
 
     // 家計簿機能
     Route::apiResource('/household/transactions', TransactionsController::class);
+    Route::get('/household/summaries', [SummariesController::class, 'index']);
 
     // 学習状況
     Route::controller(LearningProgressController::class)->group(function () {
