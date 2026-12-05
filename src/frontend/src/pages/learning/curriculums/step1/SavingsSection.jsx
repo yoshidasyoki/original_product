@@ -1,5 +1,5 @@
-import savingsImage from "../../../assets/images/learning/step1/piggy-bank.svg";
-import investmentImage from "../../../assets/images/learning/step1/accumilation.svg";
+import savingsImage from "../../../../assets/images/learning/step1/piggy-bank.svg";
+import investmentImage from "../../../../assets/images/learning/step1/accumilation.svg";
 
 const items = [
   {

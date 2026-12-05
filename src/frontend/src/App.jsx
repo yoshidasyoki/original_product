@@ -12,9 +12,12 @@ import PasswordEditPage from "./pages/mypage/password";
 import AccountDeletePage from "./pages/mypage/account/delete";
 import LearningListPage from "./pages/learning/list";
 import LearningProgressEditPage from "./pages/learning/edit";
-import Step1Page from "./pages/learning/step1";
-import Step3Page from "./pages/learning/step3";
-import Step4Page from "./pages/learning/step4";
+import Step1Page from "./pages/learning/curriculums/step1";
+import Step2Page from "./pages/learning/curriculums/step2/top";
+import TransactionCreatePage from "./pages/learning/curriculums/step2/transactions/create";
+import TransactionEditPage from "./pages/learning/curriculums/step2/transactions/edit";
+import Step3Page from "./pages/learning/curriculums/step3";
+import Step4Page from "./pages/learning/curriculums/step4";
 
 export default function App() {
   return (
@@ -29,6 +32,9 @@ export default function App() {
 
         {/* ログイン状態でのみアクセス可能 */}
         <Route element={<ProtectedRoute />}>
+          <Route path="/learning/step2" element={<Step2Page />} />
+          <Route path="/household/transactions/create" element={<TransactionCreatePage />} />
+          <Route path="/household/transactions/:id/edit" element={<TransactionEditPage />} />
           <Route path="/mypage" element={<MyPage />} />
           <Route path="/mypage/account" element={<AccountEditPage />} />
           <Route path="/mypage/password" element={<PasswordEditPage />} />

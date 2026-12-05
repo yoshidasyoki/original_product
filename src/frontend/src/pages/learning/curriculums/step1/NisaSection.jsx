@@ -1,6 +1,6 @@
 import { TriangleAlert } from "lucide-react";
 
-import NisaProfitChart from "../components/NisaProfitChart";
+import NisaProfitChart from "../../components/NisaProfitChart";
 
 export default function NisaSection() {
   return (

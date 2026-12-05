@@ -1,14 +1,14 @@
 import { useState, useEffect } from "react";
 import { SquareCheck, CircleCheck, ArrowRight } from "lucide-react";
 
-import { useAuth } from "../../../contexts/AuthContext";
-import Button from "../../../components/Button";
-import LearningCompleteButton from "../components/LearningCompleteButton";
+import { useAuth } from "../../../../contexts/AuthContext";
+import Button from "../../../../components/Button";
+import LearningCompleteButton from "../../components/LearningCompleteButton";
 
 import {
   getLearningProgressById,
   updateLearningProgressById,
-} from "../../../api/learningProgress";
+} from "../../../../api/learningProgress";
 
 const CURRICULUM_ID = 4;
 

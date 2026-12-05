@@ -31,7 +31,7 @@ const learningLinks = [
   {
     step: "STEP 02",
     title: "家計簿管理",
-    to: "/household",
+    to: "/learning/step2",
     icon: PiggyBank,
     note: "※ ログインが必要です",
   },

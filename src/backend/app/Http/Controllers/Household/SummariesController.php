@@ -21,6 +21,7 @@ class SummariesController extends Controller
         $startDate = $date->copy()->startOfMonth()->toDateString();
         $endDate = $date->copy()->endOfMonth()->toDateString();
 
+        // 家計簿のカテゴリごとの集計を取得
         $summaries = HouseholdTransaction::query()
             ->with('householdCategory')
             ->where('user_id', $request->user()->id)
@@ -30,6 +31,7 @@ class SummariesController extends Controller
             ->orderBy('total_amount', 'desc')
             ->get();
 
+        // 取得結果を整形
         $result = $summaries->map(function ($summary) {
             return [
                 'category_id' => $summary->household_category_id,
@@ -39,10 +41,12 @@ class SummariesController extends Controller
             ];
         });
 
+        // typeが指定されている場合は、指定されたtypeのデータのみを返す
         if ($type) {
             $result = $result->where('type', $type)->values();
         }
 
+        // 収入、支出、収支の計算
         $income = $summaries
             ->where('householdCategory.type', 'income')
             ->sum('total_amount');
