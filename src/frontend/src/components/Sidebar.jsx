@@ -19,7 +19,7 @@ import logo from "../assets/images/common/logo.svg";
 const learningLinks = [
   {
     title: "カリキュラム一覧",
-    to: "/learning",
+    to: "/learning/list",
     icon: SquarePen,
   },
   {

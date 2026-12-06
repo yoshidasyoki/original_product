@@ -1,5 +1,5 @@
-import futureImage from "../../../../assets/images/learning/step3/future.svg";
-import pastImage from "../../../../assets/images/learning/step3/past.svg";
+import futureImage from "../../../assets/images/learning/step3/future.svg";
+import pastImage from "../../../assets/images/learning/step3/past.svg";
 
 const simulations = [
   {

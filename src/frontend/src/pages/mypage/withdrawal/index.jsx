@@ -2,9 +2,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Check, TriangleAlert, CircleAlert } from "lucide-react";
 
-import { deleteAccount } from "../../../../api/account";
-import { useAuth } from "../../../../contexts/AuthContext";
-import Button from "../../../../components/Button";
+import { deleteAccount } from "../../../api/account";
+import { useAuth } from "../../../contexts/AuthContext";
+import Button from "../../../components/Button";
 
 const deletionItems = [
   "アカウント情報",

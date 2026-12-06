@@ -1,14 +1,7 @@
-import { useState, useEffect } from "react";
 import { SquareCheck, CircleCheck, ArrowRight } from "lucide-react";
 
-import { useAuth } from "../../../../contexts/AuthContext";
-import Button from "../../../../components/Button";
-import LearningCompleteButton from "../../components/LearningCompleteButton";
-
-import {
-  getLearningProgressById,
-  updateLearningProgressById,
-} from "../../../../api/learningProgress";
+import Button from "../../../components/Button";
+import LearningCompleteButton from "../components/LearningCompleteButton";
 
 const CURRICULUM_ID = 4;
 
@@ -38,70 +31,6 @@ const curriculums = [
 ];
 
 export default function SummarySection() {
-  const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
-
-  const [isCompleted, setIsCompleted] = useState(false);
-  const [isProgressLoading, setIsProgressLoading] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [error, setError] = useState("");
-
-  // 学習進捗を取得
-  useEffect(() => {
-    if (isAuthLoading) return;
-
-    if (!isAuthenticated) {
-      setIsCompleted(false);
-      setIsProgressLoading(false);
-      setError("");
-      return;
-    }
-
-    let ignore = false;
-
-    async function fetchProgress() {
-      setIsProgressLoading(true);
-      setError("");
-
-      try {
-        const progress = await getLearningProgressById(CURRICULUM_ID);
-
-        if (!ignore) {
-          setIsCompleted(progress.status === "completed");
-        }
-      } catch (error) {
-        if (!ignore) {
-          setError("学習進捗の取得に失敗しました。");
-        }
-      } finally {
-        if (!ignore) {
-          setIsProgressLoading(false);
-        }
-      }
-    }
-
-    fetchProgress();
-
-    return () => {
-      ignore = true;
-    };
-  }, [isAuthenticated, isAuthLoading]);
-
-  // 学習完了を記録
-  async function handleComplete() {
-    setIsSaving(true);
-    setError("");
-
-    try {
-      await updateLearningProgressById(CURRICULUM_ID, "completed");
-
-      setIsCompleted(true);
-    } catch (error) {
-      setError("学習進捗の更新に失敗しました。");
-    } finally {
-      setIsSaving(false);
-    }
-  }
-
   return (
     <section className="mt-8">
       {/* 学習内容のチェック */}
@@ -202,7 +131,6 @@ export default function SummarySection() {
 
       {/* ボタンエリア */}
       <div className="max-w-md mx-auto space-y-4">
-        {error && <p className="text-sm text-red-500 text-center">{error}</p>}
 
         {/* 学習完了・ページ遷移ボタン */}
         <LearningCompleteButton curriculumId={CURRICULUM_ID} />

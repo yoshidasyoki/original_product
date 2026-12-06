@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { simulatePastInvestment } from "../../../../api/investment";
+import { simulatePastInvestment } from "../../../api/investment";
 import PastSimulationForm from "./PastSimulationForm";
 import PastSimulationResult from "./PastSimulationResult";
 

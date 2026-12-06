@@ -1,7 +1,7 @@
 import { Lightbulb, ArrowRight } from "lucide-react";
 
-import Button from "../../../../components/Button";
-import LearningCompleteButton from "../../components/LearningCompleteButton";
+import Button from "../../../components/Button";
+import LearningCompleteButton from "../components/LearningCompleteButton";
 
 const CURRICULUM_ID = 3;
 

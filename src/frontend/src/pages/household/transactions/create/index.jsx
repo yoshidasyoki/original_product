@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 
 import TransactionForm from "../TransactionForm";
-import { createTransaction } from "../../../../../../api/household";
+import { createTransaction } from "../../../../api/household";
 
 // 現在の日付を取得
 function getToday() {

@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { Check, Minus } from "lucide-react";
 
-import { getLearningProgress } from "../../../api/learningProgress";
-import Button from "../../../components/Button";
+import { getLearningProgress } from "../../api/learningProgress";
+import Button from "../../components/Button";
 
 export default function LearningProgressSection() {
   const [curriculums, setCurriculums] = useState([]);

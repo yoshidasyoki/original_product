@@ -7,7 +7,7 @@ import {
   Minus,
 } from "lucide-react";
 
-import NisaTaxComparison from "../../components/NisaProfitChart";
+import NisaTaxComparison from "../components/NisaProfitChart";
 
 const institutions = [
   {

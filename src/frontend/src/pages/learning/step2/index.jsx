@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { ArrowRight, ArrowLeft } from "lucide-react";
 
-import Button from "../../../../../components/Button";
-import { useAuth } from "../../../../../contexts/AuthContext";
+import Button from "../../../components/Button";
+import { useAuth } from "../../../contexts/AuthContext";
 
 import MonthSelector from "./MonthSelector";
 import MonthlySummarySection from "./MonthlySummarySection";
@@ -13,7 +13,7 @@ import {
   getTransactions,
   getCategorySummaries,
   deleteTransaction,
-} from "../../../../../api/household";
+} from "../../../api/household";
 
 export default function Step2Page() {
   const { isAuthenticated, isLoading: isAuthLoading } = useAuth();

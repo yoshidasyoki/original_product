@@ -4,7 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import {
   getTransactionById,
   updateTransaction,
-} from "../../../../../../api/household";
+} from "../../../../api/household";
 
 import TransactionForm from "../TransactionForm";
 

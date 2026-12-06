@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 
-import Button from "../../../../../components/Button";
+import Button from "../../../components/Button";
 import TransactionTypeTabs from "./TransactionTypeTabs";
 import CategorySelector from "./CategorySelector";
 
-import { getCategories } from "../../../../../api/household";
+import { getCategories } from "../../../api/household";
 
 export default function TransactionForm({
   initialValues,

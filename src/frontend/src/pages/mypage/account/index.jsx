@@ -2,9 +2,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CircleAlert } from "lucide-react";
 
-import { useAuth } from "../../../../contexts/AuthContext";
-import { updateAccountInfo } from "../../../../api/account";
-import Button from "../../../../components/Button";
+import { useAuth } from "../../../contexts/AuthContext";
+import { updateAccountInfo } from "../../../api/account";
+import Button from "../../../components/Button";
 
 export default function AccountEditPage() {
   const { user } = useAuth();
