@@ -1,0 +1,103 @@
+import { Link } from "react-router-dom";
+import { SquarePen, Trash2 } from "lucide-react";
+
+import { TRANSACTION_TYPES } from "./colorParameters";
+
+const headers = ["日付", "種別", "カテゴリ", "メモ", "金額", "編集", "削除"];
+
+export default function TransactionListSection({ transactions, onDelete }) {
+  return (
+    <section>
+      <h2 className="text-xl font-semibold text-center mb-8">収支一覧</h2>
+
+      <div className="overflow-x-auto border border-gray-200 rounded-lg">
+        <table className="w-full min-w-[700px] text-sm">
+          <thead className="bg-gray-100">
+            <tr>
+              {headers.map((header) => (
+                <th
+                  key={header}
+                  className="px-4 py-3 font-medium whitespace-nowrap"
+                >
+                  {header}
+                </th>
+              ))}
+            </tr>
+          </thead>
+
+          <tbody>
+            {transactions.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="text-center text-gray-500 py-12">
+                  この月の収支データはありません。
+                </td>
+              </tr>
+            ) : (
+              transactions.map((transaction) => {
+                const isIncome = transaction.type === "income";
+
+                return (
+                  <tr
+                    key={transaction.id}
+                    className="border-t border-gray-200 hover:bg-gray-50"
+                  >
+                    <td className="px-4 py-3 whitespace-nowrap text-center">
+                      {transaction.date.replaceAll("-", "/")}
+                    </td>
+
+                    <td className="px-4 py-3 text-center">
+                      <span
+                        className={`px-3 py-1 rounded-full text-xs ${
+                          isIncome
+                            ? "bg-green-100 text-green-700"
+                            : "bg-gray-100 text-gray-600"
+                        }`}
+                      >
+                        {TRANSACTION_TYPES[transaction.type]}
+                      </span>
+                    </td>
+
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      {transaction.category.name}
+                    </td>
+
+                    <td className="px-4 py-3">{transaction.memo || "−"}</td>
+
+                    <td
+                      className={`px-4 py-3 text-right whitespace-nowrap ${
+                        isIncome ? "text-green-600" : "text-gray-700"
+                      }`}
+                    >
+                      {Number(transaction.amount).toLocaleString()}円
+                    </td>
+
+                    {/* 編集 */}
+                    <td className="px-4 py-3">
+                      <Link
+                        to={`/household/transactions/${transaction.id}/edit`}
+                        className="flex justify-center text-gray-500 hover:text-theme-700"
+                      >
+                        <SquarePen size={17} />
+                      </Link>
+                    </td>
+
+                    {/* 削除 */}
+                    <td className="px-4 py-3 text-center">
+                      <button
+                        type="button"
+                        onClick={() => onDelete(transaction.id)}
+                        className="text-gray-500 hover:text-red-500 cursor-pointer"
+                      >
+                        <Trash2 size={17} />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
