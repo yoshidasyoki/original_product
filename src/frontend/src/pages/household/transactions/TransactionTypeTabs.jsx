@@ -11,7 +11,6 @@ export default function TransactionTypeTabs({ type, onChange }) {
           key={item.value}
           type="button"
           onClick={() => onChange(item.value)}
-          aria-pressed={type === item.value}
           className={`
             py-3 text-base font-medium
             border-b-2 cursor-pointer

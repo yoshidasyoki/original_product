@@ -2,12 +2,15 @@ import Button from "../../../components/Button";
 
 const currentYear = new Date().getFullYear();
 
-const years = Array.from(
-  { length: currentYear - 2000 + 1 },
-  (_, i) => 2000 + i,
-);
+const years = [];
+for (let year = 2000; year <= currentYear; year++) {
+  years.push(year);
+}
 
-const months = Array.from({ length: 12 }, (_, i) => i + 1);
+const months = [];
+for (let month = 1; month <= 12; month++) {
+  months.push(month);
+}
 
 const selectClassName = `
   w-full border border-gray-300 rounded-full
@@ -71,7 +74,6 @@ export default function PastSimulationForm({
 
             <div className="grid grid-cols-[3fr_2fr] gap-2">
               <select
-                aria-label={`${label}の年`}
                 value={form[`${prefix}Year`]}
                 onChange={(e) =>
                   onChange(`${prefix}Year`, Number(e.target.value))
@@ -86,7 +88,6 @@ export default function PastSimulationForm({
               </select>
 
               <select
-                aria-label={`${label}の月`}
                 value={form[`${prefix}Month`]}
                 onChange={(e) =>
                   onChange(`${prefix}Month`, Number(e.target.value))

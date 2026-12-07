@@ -28,7 +28,6 @@ export default function SummarySection() {
             <BookOpen
               size={22}
               className="text-theme-700 shrink-0"
-              aria-hidden="true"
             />
 
             <span className="text-sm md:text-base">
@@ -53,7 +52,7 @@ export default function SummarySection() {
           {/* ページ遷移 */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Button
-              to="/learning"
+              to="/learning/list"
               borderColor="border-gray-300"
               bgColor="bg-gray-200"
               textColor="text-gray-700"

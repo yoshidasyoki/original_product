@@ -112,7 +112,7 @@ export default function PasswordEditPage() {
               py-2 mb-4 text-center text-red-600 text-sm
             "
           >
-            <CircleAlert size={20} className="shrink-0" aria-hidden="true" />
+            <CircleAlert size={20} className="shrink-0" />
             <p>{error}</p>
           </div>
         )}

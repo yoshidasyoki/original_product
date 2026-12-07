@@ -48,10 +48,7 @@ export default function StepsSection() {
               >
                 {/* 番号をつなぐ縦線 */}
                 {index !== steps.length - 1 && (
-                  <div
-                    className="absolute left-4 md:left-5 top-4 md:top-5 h-full w-px bg-theme-700"
-                    aria-hidden="true"
-                  />
+                  <div className="absolute left-4 md:left-5 top-4 md:top-5 h-full w-px bg-theme-700" />
                 )}
 
                 {/* ステップ番号 */}

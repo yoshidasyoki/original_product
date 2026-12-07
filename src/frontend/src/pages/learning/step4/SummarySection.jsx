@@ -39,11 +39,7 @@ export default function SummarySection() {
       <ul className="space-y-2">
         {checkItems.map((item) => (
           <li key={item} className="flex items-start gap-3 text-sm">
-            <SquareCheck
-              size={16}
-              className="shrink-0 mt-0.5"
-              aria-hidden="true"
-            />
+            <SquareCheck size={16} className="shrink-0 mt-0.5" />
             <span>{item}</span>
           </li>
         ))}
@@ -51,10 +47,7 @@ export default function SummarySection() {
 
       {/* 下向きの三角形 */}
       <div className="flex justify-center my-10">
-        <div
-          aria-hidden="true"
-          className="w-0 h-0 border-l-[36px] border-r-[36px] border-t-[18px] border-l-transparent border-r-transparent border-t-gray-300"
-        />
+        <div className="w-0 h-0 border-l-[36px] border-r-[36px] border-t-[18px] border-l-transparent border-r-transparent border-t-gray-300" />
       </div>
 
       {/* 学習完了メッセージ */}
@@ -131,13 +124,12 @@ export default function SummarySection() {
 
       {/* ボタンエリア */}
       <div className="max-w-md mx-auto space-y-4">
-
         {/* 学習完了・ページ遷移ボタン */}
         <LearningCompleteButton curriculumId={CURRICULUM_ID} />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Button
-            to="/learning"
+            to="/learning/list"
             borderColor="border-gray-300"
             bgColor="bg-gray-100"
             textColor="text-gray-700"
@@ -150,7 +142,6 @@ export default function SummarySection() {
 
           <Button to="/" className="w-full py-3 text-sm">
             トップへ戻る
-            <ArrowRight size={16} />
           </Button>
         </div>
       </div>

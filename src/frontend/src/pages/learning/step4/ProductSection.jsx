@@ -120,7 +120,6 @@ export default function ProductSection() {
                 size={26}
                 strokeWidth={1.5}
                 className="text-theme-700 shrink-0"
-                aria-hidden="true"
               />
 
               <div>

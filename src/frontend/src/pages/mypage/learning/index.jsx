@@ -109,10 +109,6 @@ export default function LearningProgressEditPage() {
 
               <div
                 role="progressbar"
-                aria-label="学習進捗"
-                aria-valuenow={progressRate}
-                aria-valuemin={0}
-                aria-valuemax={100}
                 className="w-full h-2 bg-gray-200 rounded-full overflow-hidden"
               >
                 <div

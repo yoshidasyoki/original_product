@@ -88,7 +88,6 @@ export default function AccountSection() {
                 size={48}
                 strokeWidth={1.5}
                 className="text-theme-700 my-6"
-                aria-hidden="true"
               />
 
               <p className="text-sm text-center mb-4">

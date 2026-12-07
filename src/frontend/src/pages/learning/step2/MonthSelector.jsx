@@ -9,10 +9,15 @@ export default function MonthSelector({
   onReset,
 }) {
   const currentYear = new Date().getFullYear();
+  const years = [];
+  for (let index = 0; index < 11; index++) {
+    years.push(currentYear - index);
+  }
 
-  const years = Array.from({ length: 11 }, (_, index) => currentYear - index);
-
-  const months = Array.from({ length: 12 }, (_, index) => index + 1);
+  const months = [];
+  for (let index = 0; index < 12; index++) {
+    months.push(index + 1);
+  }
 
   const selectClassName = `
     border border-gray-300 rounded-md
@@ -37,7 +42,6 @@ export default function MonthSelector({
           value={year}
           onChange={(e) => onYearChange(Number(e.target.value))}
           className={selectClassName}
-          aria-label="年"
         >
           {years.map((year) => (
             <option key={year} value={year}>
@@ -52,7 +56,6 @@ export default function MonthSelector({
           value={month}
           onChange={(e) => onMonthChange(Number(e.target.value))}
           className={selectClassName}
-          aria-label="月"
         >
           {months.map((month) => (
             <option key={month} value={month}>

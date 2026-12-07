@@ -1,9 +1,6 @@
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 
-import {
-  CATEGORY_COLORS,
-  DEFAULT_CATEGORY_COLOR,
-} from "./colorSetting";
+import { CATEGORY_COLORS, DEFAULT_CATEGORY_COLOR } from "./colorParameters";
 
 export default function CategorySummarySection({ summaries }) {
   // 円グラフ・集計表で使用するデータを生成
@@ -11,7 +8,7 @@ export default function CategorySummarySection({ summaries }) {
     id: summary.category_id,
     name: summary.category_name,
     value: Number(summary.total_amount),
-    color: CATEGORY_COLORS[summary.category_id] ?? DEFAULT_CATEGORY_COLOR,
+    color: CATEGORY_COLORS[summary.category_name] ?? DEFAULT_CATEGORY_COLOR,
   }));
 
   // 支出合計
@@ -37,6 +34,8 @@ export default function CategorySummarySection({ summaries }) {
                   nameKey="name"
                   innerRadius="55%"
                   outerRadius="80%"
+                  startAngle={90}
+                  endAngle={-270}
                 >
                   {chartData.map(({ id, color }) => (
                     <Cell key={id} fill={color} />

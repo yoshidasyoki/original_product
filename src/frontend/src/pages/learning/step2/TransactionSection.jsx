@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { SquarePen, Trash2 } from "lucide-react";
 
-import { TRANSACTION_TYPES } from "./colorSetting";
+import { TRANSACTION_TYPES } from "./colorParameters";
 
 const headers = ["日付", "種別", "カテゴリ", "メモ", "金額", "編集", "削除"];
 
@@ -76,7 +76,6 @@ export default function TransactionListSection({ transactions, onDelete }) {
                       <Link
                         to={`/household/transactions/${transaction.id}/edit`}
                         className="flex justify-center text-gray-500 hover:text-theme-700"
-                        aria-label="収支データを編集する"
                       >
                         <SquarePen size={17} />
                       </Link>
@@ -88,7 +87,6 @@ export default function TransactionListSection({ transactions, onDelete }) {
                         type="button"
                         onClick={() => onDelete(transaction.id)}
                         className="text-gray-500 hover:text-red-500 cursor-pointer"
-                        aria-label="収支データを削除する"
                       >
                         <Trash2 size={17} />
                       </button>

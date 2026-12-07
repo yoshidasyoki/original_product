@@ -74,7 +74,6 @@ export default function AccumulationSection() {
                     size={42}
                     strokeWidth={1.8}
                     className="text-yellow-500"
-                    aria-hidden="true"
                   />
 
                   <span className="text-sm">元本：{example.principal}</span>
@@ -84,7 +83,6 @@ export default function AccumulationSection() {
                   <Separator
                     size={24}
                     className="shrink-0 text-gray-400 rotate-90 sm:rotate-0"
-                    aria-hidden="true"
                   />
                 )}
               </div>
@@ -100,11 +98,7 @@ export default function AccumulationSection() {
         <ul className="space-y-4">
           {benefits.map((benefit) => (
             <li key={benefit} className="flex items-center gap-3">
-              <CircleCheck
-                size={22}
-                className="text-theme-700 shrink-0"
-                aria-hidden="true"
-              />
+              <CircleCheck size={22} className="text-theme-700 shrink-0" />
 
               <span className="text-sm md:text-base">{benefit}</span>
             </li>

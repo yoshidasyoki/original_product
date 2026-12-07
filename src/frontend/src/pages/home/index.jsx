@@ -14,7 +14,7 @@ export default function HomePage() {
 
       <div className="flex justify-center px-6 pt-8 pb-20">
         <Button
-          to="/learning"
+          to="/learning/list"
           borderColor="border-theme-300"
           bgColor="bg-theme-300"
           hoverBorderColor="hover:border-theme-400"

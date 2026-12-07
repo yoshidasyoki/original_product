@@ -20,7 +20,7 @@ export default function NisaSection() {
       {/* 投資リスクについて */}
       <div className="max-w-3xl mx-auto px-2 sm:px-6">
         <h3 className="flex items-center gap-3 font-medium mb-3">
-          <TriangleAlert size={20} className="shrink-0" aria-hidden="true" />
+          <TriangleAlert size={20} className="shrink-0" />
           投資にはリスクもあります
         </h3>
 

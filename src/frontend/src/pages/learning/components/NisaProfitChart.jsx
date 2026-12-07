@@ -25,7 +25,6 @@ function DonutChart({ title, profit, hasTax }) {
         viewBox="0 0 400 320"
         className="w-full max-w-[400px] h-auto"
         role="img"
-        aria-label={`${title}：手元に残る利益${profit}`}
       >
         {/* グラフの背景 */}
         <circle

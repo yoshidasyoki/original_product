@@ -187,7 +187,6 @@ export default function Sidebar({ isOpen, onClose }) {
                       size={18}
                       strokeWidth={1.5}
                       className="shrink-0"
-                      aria-hidden="true"
                     />
 
                     <span className="text-sm">{link.title}</span>

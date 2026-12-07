@@ -4,7 +4,7 @@ import { simulatePastInvestment } from "../../../api/investment";
 import PastSimulationForm from "./PastSimulationForm";
 import PastSimulationResult from "./PastSimulationResult";
 
-const PRODUCT_ID = 1;
+const PRODUCT_ID = 1; // S&P500(トータルリターン)のプロダクトID
 
 export default function PastSimulationSection() {
   const [form, setForm] = useState({
@@ -22,12 +22,13 @@ export default function PastSimulationSection() {
   const [error, setError] = useState("");
   const [errors, setErrors] = useState({});
 
-  // 入力値の変更
+  // 入力値の変更を反映
   function handleChange(name, value) {
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setForm((prev) => {
+      const newForm = { ...prev };
+      newForm[name] = value;
+      return newForm;
+    });
   }
 
   // シミュレーションの実行
@@ -38,7 +39,6 @@ export default function PastSimulationSection() {
     setErrors({});
 
     const startDate = `${form.startYear}-${String(form.startMonth).padStart(2, "0")}`;
-
     const endDate = `${form.endYear}-${String(form.endMonth).padStart(2, "0")}`;
 
     if (startDate > endDate) {

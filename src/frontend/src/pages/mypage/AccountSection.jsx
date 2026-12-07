@@ -51,7 +51,7 @@ export default function AccountSection() {
             </dl>
 
             <div className="ml-auto">
-              <Button to="/mypage/account/password" {...editButtonProps}>
+              <Button to="/mypage/password" {...editButtonProps}>
                 編集する
               </Button>
             </div>

@@ -47,7 +47,7 @@ export default function LearningCompleteButton({ curriculumId }) {
     }
 
     fetchProgress();
-  }, [curriculumId, isAuthenticated, isAuthLoading]);
+  }, [isAuthenticated, isAuthLoading]);
 
   // 学習完了ボタンの有効・無効判定
   const canSubmit =
@@ -66,7 +66,6 @@ export default function LearningCompleteButton({ curriculumId }) {
 
     try {
       await updateLearningProgressById(curriculumId, "completed");
-
       setIsCompleted(true);
     } catch (error) {
       setError("学習完了の記録に失敗しました。");

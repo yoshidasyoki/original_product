@@ -47,7 +47,7 @@ export default function SummarySection() {
         {/* ページ遷移 */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Button
-            to="/learning"
+            to="/learning/list"
             borderColor="border-gray-300"
             bgColor="bg-gray-200"
             textColor="text-gray-700"
@@ -58,7 +58,7 @@ export default function SummarySection() {
             カリキュラム一覧へ戻る
           </Button>
 
-          <Button to="/learning/step2" className="px-3 py-3 text-sm">
+          <Button to="/learning/step4" className="px-3 py-3 text-sm">
             次へ進む
             <ArrowRight size={18} />
           </Button>

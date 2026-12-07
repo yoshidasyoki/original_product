@@ -33,7 +33,6 @@ export default function CategorySelector({
             key={category.id}
             type="button"
             onClick={() => onChange(category.id)}
-            aria-pressed={isSelected}
             className={`
               flex flex-col items-center justify-center
               gap-3 min-h-24 px-2 py-4
