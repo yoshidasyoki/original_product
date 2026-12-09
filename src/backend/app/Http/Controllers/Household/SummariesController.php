@@ -34,10 +34,11 @@ class SummariesController extends Controller
         // 取得結果を整形
         $result = $summaries->map(function ($summary) {
             return [
-                'category_id' => $summary->household_category_id,
-                'category_name' => $summary->householdCategory->name,
+                'categoryId' => $summary->household_category_id,
+                'categoryName' => $summary->householdCategory->name,
+                'icon' => $summary->householdCategory->icon,
                 'type' => $summary->householdCategory->type,
-                'total_amount' => $summary->total_amount,
+                'totalAmount' => $summary->total_amount,
             ];
         });
 
