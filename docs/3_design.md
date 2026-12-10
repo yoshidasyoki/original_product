@@ -32,10 +32,10 @@ Figmaを用いて実施。
 
 ## 2. DB設計・テーブル定義書
 ### 論理設計
-<img width="545" height="332" alt="image" src="https://github.com/user-attachments/assets/32d485b9-90d3-4da0-a793-82a3c8672a9b" />
+<img width="544" height="331" alt="image" src="https://github.com/user-attachments/assets/e7f898ca-9c93-4035-a7c9-aafecc7c8dcd" />
 
 ### 物理設計
-<img width="559" height="332" alt="image" src="https://github.com/user-attachments/assets/f3e1cccd-adbf-4889-9d33-530c61fd530b" />
+<img width="553" height="329" alt="image" src="https://github.com/user-attachments/assets/6d2b74a7-a867-42d7-9050-32bfcd32fd30" />
 
 ### テーブル定義書
 ※ 文字コードはすべてMySQL8.4の標準である`utf8mb4`とする
