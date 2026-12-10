@@ -23,9 +23,9 @@ export async function updatePassword(
   passwordConfirmation: string,
 ): Promise<{ data: User }> {
   return await request("/api/me/password", "PUT", {
-    current_password: currentPassword,
+    currentPassword,
     password,
-    password_confirmation: passwordConfirmation,
+    passwordConfirmation,
   });
 }
 

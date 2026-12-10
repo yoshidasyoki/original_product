@@ -52,6 +52,10 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::apiResource('/household/transactions', TransactionsController::class);
     Route::get('/household/summaries', [SummariesController::class, 'index']);
 
+    // 家計簿カテゴリ
+    Route::get('/household/categories', [CategoriesController::class, 'index'])
+        ->middleware('throttle:api');
+
     // 学習状況
     Route::controller(LearningProgressController::class)->group(function () {
         Route::get('/me/learning-progress/curriculums', 'index');
@@ -62,10 +66,6 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
 });
 
 // ---- 認証状態に関わらず実行可能な処理 ----
-// 家計簿カテゴリ
-Route::get('/household/categories', [CategoriesController::class, 'index'])
-    ->middleware('throttle:api');
-
 // 積立シミュレーション（過去実績）
 Route::post('/investment/products/{product}/past-simulations/', [PastSimulationsController::class, 'simulate'])
     ->middleware('throttle:simulate');

@@ -54,7 +54,7 @@ class AccountsController extends Controller
         $form = $request->validated();
         $user = $request->user();
 
-        if (!Hash::check($form['current_password'], $user->password)) {
+        if (!Hash::check($form['currentPassword'], $user->password)) {
             return response()->json([
                 'message' => 'The provided data is invalid.',
                 'errors' => [
