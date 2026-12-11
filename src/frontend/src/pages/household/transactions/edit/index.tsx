@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
+import { ApiError } from "../../../../api/ApiError";
 import type {
   Transaction,
   TransactionForm as TransactionFormType,
@@ -30,6 +31,22 @@ function TransactionEditor({ id }: { id: number }) {
         setTransaction(data);
       } catch (error) {
         console.error(error);
+
+        if (error instanceof ApiError) {
+          const status = error.response.status;
+
+          if (status === 403 || status === 404) {
+            navigate(`/errors/${status}page`, {
+              replace: true,
+              state: {
+                buttonLabel: "家計簿へ戻る",
+                buttonTo: "/learning/step2",
+              },
+            });
+            return;
+          }
+        }
+
         setLoadError("収支データの取得に失敗しました。");
       }
     }

@@ -2,7 +2,10 @@ import { useState } from "react";
 import type { SubmitEvent } from "react";
 
 import { simulatePastInvestment } from "../../../api/investment";
-import { PastSimulationForm as PastSimulationFormType, PastSimulationResponse } from "../../../types/investment";
+import {
+  PastSimulationForm as PastSimulationFormType,
+  PastSimulationResponse,
+} from "../../../types/investment";
 import { ApiError } from "../../../api/ApiError";
 import PastSimulationForm from "./PastSimulationForm";
 import PastSimulationResult from "./PastSimulationResult";
@@ -66,10 +69,11 @@ export default function PastSimulationSection() {
       setExecutedForm({ ...form });
     } catch (error) {
       console.error(error);
-      if (error instanceof ApiError) {
-        setErrors(error.response.errors ?? {});
+      if (error instanceof ApiError && error.response.status === 429) {
+        setError("上限回数に達しました。時間をおいてから再度お試しください。");
+      } else {
+        setError("シミュレーションに失敗しました。");
       }
-      setError("シミュレーションに失敗しました。");
     } finally {
       setIsLoading(false);
     }

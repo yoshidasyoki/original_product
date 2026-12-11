@@ -1,15 +1,15 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet } from "react-router-dom";
 
-import Header from '../components/Header';
+import Header from "../components/Header";
 
 export default function MainLayout() {
-    return (
-        <div className="min-h-screen">
-            <Header />
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Header />
 
-            <main>
-                <Outlet />
-            </main>
-        </div>
-    );
+      <main className="flex-1 flex flex-col">
+        <Outlet />
+      </main>
+    </div>
+  );
 }
