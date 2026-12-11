@@ -17,6 +17,7 @@ export default function AccountEditPage() {
 
 function AccountEditForm({ user }: { user: User | null }) {
   const navigate = useNavigate();
+  const { refreshUser } = useAuth();
 
   const [name, setName] = useState(user?.name ?? "");
   const [email, setEmail] = useState(user?.email ?? "");
@@ -45,6 +46,7 @@ function AccountEditForm({ user }: { user: User | null }) {
 
     try {
       await updateAccountInfo(name, email, password);
+      await refreshUser();
       navigate("/mypage");
     } catch (error) {
       console.error(error);

@@ -28,7 +28,7 @@ export default function RegisterPage() {
     // フロント側のバリデーションチェック
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
-      setError("処理に失敗しました");
+      setError("入力内容を確認してください。");
       setErrors(validationErrors);
       return;
     }
@@ -41,10 +41,22 @@ export default function RegisterPage() {
       navigate("/login");
     } catch (error) {
       console.error(error);
-      if (error instanceof ApiError && error.response?.status === 422) {
-        setErrors(error.response.errors ?? {});
+      if (error instanceof ApiError) {
+        const status = error.response.status;
+
+        if (status === 422) {
+          setErrors(error.response.errors ?? {});
+          setError("入力内容を確認してください。");
+        } else if (status === 429) {
+          setError(
+            "登録試行回数の上限に達しました。",
+          );
+        } else {
+          setError("処理に失敗しました。");
+        }
+      } else {
+        setError("処理に失敗しました。");
       }
-      setError("処理に失敗しました");
     } finally {
       setIsLoading(false);
     }

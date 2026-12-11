@@ -25,7 +25,7 @@ export default function LoginPage() {
     // フロント側のバリデーションチェック
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
-      setError("ログインに失敗しました");
+      setError("入力内容を確認してください。");
       setErrors(validationErrors);
       return;
     }
@@ -38,11 +38,24 @@ export default function LoginPage() {
       await login(email, password);
     } catch (error) {
       console.error(error);
-      if (error instanceof ApiError && error.response?.status === 422) {
-        setErrors(error.response.errors ?? {});
-      }
+      if (error instanceof ApiError) {
+        const status = error.response.status;
 
-      setError("ログインに失敗しました");
+        if (status === 422) {
+          setErrors(error.response.errors ?? {});
+          setError("入力内容を確認してください。");
+        } else if (status === 401) {
+          setError("入力情報が正しくありません。");
+        } else if (status === 429) {
+          setError(
+            "ログイン試行回数の上限に達しました。",
+          );
+        } else {
+          setError("ログインに失敗しました。");
+        }
+      } else {
+        setError("ログインに失敗しました。");
+      }
     } finally {
       setIsLoading(false);
     }

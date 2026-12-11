@@ -17,6 +17,7 @@ type AuthContextType = {
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   clearAuth: () => void;
+  refreshUser: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -66,6 +67,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setUser(null);
   }
 
+  // ログイン中のユーザー情報を再取得
+  async function refreshUser(): Promise<void> {
+    const response = await getLoggedInUser();
+    setUser(response.data);
+  }
+
   return (
     <AuthContext.Provider
       value={{
@@ -75,6 +82,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         login,
         logout,
         clearAuth,
+        refreshUser,
       }}
     >
       {children}

@@ -22,6 +22,9 @@ import TransactionEditPage from "./pages/household/transactions/edit";
 import Step3Page from "./pages/learning/step3";
 import Step4Page from "./pages/learning/step4";
 
+import NotFoundPage from "./pages/errors/404page";
+import ForbiddenPage from "./pages/errors/403page";
+
 export default function App() {
   return (
     <Routes>
@@ -32,6 +35,11 @@ export default function App() {
         <Route path="/learning/step1" element={<Step1Page />} />
         <Route path="/learning/step3" element={<Step3Page />} />
         <Route path="/learning/step4" element={<Step4Page />} />
+
+        {/* エラーページ */}
+        <Route path="/errors/403page" element={<ForbiddenPage />} />
+        <Route path="/errors/404page" element={<NotFoundPage />} />
+        <Route path="*" element={<NotFoundPage />} />
 
         {/* ログイン状態でのみアクセス可能 */}
         <Route element={<ProtectedRoute />}>
