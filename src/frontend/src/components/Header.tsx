@@ -3,11 +3,13 @@ import { useNavigate } from "react-router-dom";
 import { Menu } from "lucide-react";
 
 import { useAuth } from "../contexts/AuthContext";
+import { useFlashMessage } from "../contexts/FlashMessageContext";
 import Button from "./Button";
 import Sidebar from "./Sidebar";
 
 export default function Header() {
   const navigate = useNavigate();
+  const { showFlashMessage } = useFlashMessage();
 
   const { user, isAuthenticated, isLoading, logout } = useAuth();
 
@@ -20,7 +22,8 @@ export default function Header() {
 
     try {
       await logout();
-      navigate("/");
+      showFlashMessage("success", "ログアウトしました");
+      navigate("/", { replace: true });
     } catch (error) {
       console.error("ログアウト失敗:", error);
       alert("ログアウトに失敗しました。");

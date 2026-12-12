@@ -4,11 +4,13 @@ import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 
 import { useAuth } from "../../contexts/AuthContext.js";
+import { useFlashMessage } from "../../contexts/FlashMessageContext";
 import { ApiError } from "../../api/ApiError";
 import Button from "../../components/Button";
 
 export default function LoginPage() {
   const { login } = useAuth();
+  const { showFlashMessage } = useFlashMessage();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -36,6 +38,7 @@ export default function LoginPage() {
 
     try {
       await login(email, password);
+      showFlashMessage("success", "ログインしました");
     } catch (error) {
       console.error(error);
       if (error instanceof ApiError) {
@@ -47,9 +50,7 @@ export default function LoginPage() {
         } else if (status === 401) {
           setError("入力情報が正しくありません。");
         } else if (status === 429) {
-          setError(
-            "ログイン試行回数の上限に達しました。",
-          );
+          setError("ログイン試行回数の上限に達しました。");
         } else {
           setError("ログインに失敗しました。");
         }

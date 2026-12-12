@@ -12,6 +12,7 @@ import {
   Category,
   TransactionType,
 } from "../../../types/household";
+import { useFlashMessage } from "../../../contexts/FlashMessageContext";
 
 type TransactionFormProps = {
   initialValues: TransactionFormType;
@@ -24,6 +25,8 @@ export default function TransactionForm({
   onSubmit,
   submitLabel = "登録する",
 }: TransactionFormProps) {
+  const { showFlashMessage } = useFlashMessage();
+
   // フォーム情報
   const [type, setType] = useState(initialValues.type);
   const [date, setDate] = useState(initialValues.date);
@@ -111,12 +114,17 @@ export default function TransactionForm({
         amount: Number(amount),
         categoryId: categoryId,
       });
+      showFlashMessage("success", "保存しました");
     } catch (error) {
       console.error(error);
       if (error instanceof ApiError && error.response?.status === 422) {
         setErrors(error.response.errors ?? {});
       }
       setError("収支データの保存に失敗しました。");
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
     } finally {
       setIsSaving(false);
     }

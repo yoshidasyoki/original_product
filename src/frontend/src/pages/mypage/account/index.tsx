@@ -4,6 +4,7 @@ import { CircleAlert } from "lucide-react";
 import type { SubmitEvent } from "react";
 
 import { useAuth } from "../../../contexts/AuthContext";
+import { useFlashMessage } from "../../../contexts/FlashMessageContext";
 import { updateAccountInfo } from "../../../api/account";
 import type { User } from "../../../types/user";
 import { ApiError } from "../../../api/ApiError";
@@ -18,6 +19,7 @@ export default function AccountEditPage() {
 function AccountEditForm({ user }: { user: User | null }) {
   const navigate = useNavigate();
   const { refreshUser } = useAuth();
+  const { showFlashMessage } = useFlashMessage();
 
   const [name, setName] = useState(user?.name ?? "");
   const [email, setEmail] = useState(user?.email ?? "");
@@ -37,6 +39,12 @@ function AccountEditForm({ user }: { user: User | null }) {
     if (Object.keys(validationErrors).length > 0) {
       setError("処理に失敗しました");
       setErrors(validationErrors);
+
+      window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: "smooth",
+      });
       return;
     }
 
@@ -48,6 +56,7 @@ function AccountEditForm({ user }: { user: User | null }) {
       await updateAccountInfo(name, email, password);
       await refreshUser();
       navigate("/mypage");
+      showFlashMessage("success", "更新が完了しました");
     } catch (error) {
       console.error(error);
       if (error instanceof ApiError && error.response?.status === 422) {
@@ -55,6 +64,12 @@ function AccountEditForm({ user }: { user: User | null }) {
       }
 
       setError("処理に失敗しました");
+
+      window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: "smooth",
+      });
     } finally {
       setPassword("");
       setIsLoading(false);
@@ -117,6 +132,7 @@ function AccountEditForm({ user }: { user: User | null }) {
             className="
               flex items-center justify-center gap-2
               mb-4 text-center text-red-600 text-sm
+              bg-red-50 py-3 rounded-lg
             "
           >
             <CircleAlert size={20} className="shrink-0" />

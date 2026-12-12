@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import { useLocation } from "react-router-dom";
 
 import { login as loginApi, logout as logoutApi } from "../api/auth";
 import { getLoggedInUser } from "../api/account";
@@ -14,6 +15,7 @@ type AuthContextType = {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  justLoggedOut: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   clearAuth: () => void;
@@ -24,6 +26,14 @@ const AuthContext = createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [justLoggedOut, setJustLoggedOut] = useState(false);
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    if (justLoggedOut && pathname === "/") {
+      setJustLoggedOut(false);
+    }
+  }, [justLoggedOut, pathname]);
 
   // 初回表示時にログイン状態を確認
   async function fetchUser(): Promise<void> {
@@ -59,6 +69,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // ログアウト処理
   async function logout(): Promise<void> {
     await logoutApi();
+    setJustLoggedOut(true);
     clearAuth();
   }
 
@@ -79,6 +90,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         user,
         isLoading,
         isAuthenticated: user !== null,
+        justLoggedOut,
         login,
         logout,
         clearAuth,

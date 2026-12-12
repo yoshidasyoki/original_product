@@ -3,12 +3,14 @@ import { useNavigate } from "react-router-dom";
 import { CircleAlert } from "lucide-react";
 import type { SubmitEvent } from "react";
 
+import { useFlashMessage } from "../../../contexts/FlashMessageContext";
 import { updatePassword } from "../../../api/account";
 import { ApiError } from "../../../api/ApiError";
 import Button from "../../../components/Button";
 
 export default function PasswordEditPage() {
   const navigate = useNavigate();
+  const { showFlashMessage } = useFlashMessage();
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [password, setPassword] = useState("");
@@ -36,6 +38,12 @@ export default function PasswordEditPage() {
     if (Object.keys(validationErrors).length > 0) {
       setError("入力内容をご確認ください。");
       setErrors(validationErrors);
+
+      window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: "smooth",
+      });
       return;
     }
 
@@ -45,8 +53,8 @@ export default function PasswordEditPage() {
 
     try {
       await updatePassword(currentPassword, password, passwordConfirmation);
-
       navigate("/mypage");
+      showFlashMessage("success", "更新が完了しました");
     } catch (error) {
       console.error(error);
 
@@ -56,6 +64,12 @@ export default function PasswordEditPage() {
       } else {
         setError("パスワードの変更に失敗しました。");
       }
+
+      window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: "smooth",
+      });
     } finally {
       setCurrentPassword("");
       setPassword("");
@@ -113,6 +127,7 @@ export default function PasswordEditPage() {
             className="
               flex items-center justify-center gap-2
               py-2 mb-4 text-center text-red-600 text-sm
+              bg-red-50 py-3 rounded-lg
             "
           >
             <CircleAlert size={20} className="shrink-0" />

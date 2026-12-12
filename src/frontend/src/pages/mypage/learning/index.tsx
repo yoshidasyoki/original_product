@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import type { SubmitEvent } from "react";
+import { CircleAlert } from "lucide-react";
 
+import { useFlashMessage } from "../../../contexts/FlashMessageContext";
 import Button from "../../../components/Button";
 import type {
   LearningStatus,
@@ -19,6 +21,7 @@ const statusOptions: { value: LearningStatus; label: string }[] = [
 
 export default function LearningProgressEditPage() {
   const navigate = useNavigate();
+  const { showFlashMessage } = useFlashMessage();
 
   const [curriculums, setCurriculums] = useState<CurriculumProgressResponse[]>(
     [],
@@ -58,17 +61,17 @@ export default function LearningProgressEditPage() {
   // 学習ステータスを変更
   function handleChange(id: number, status: LearningStatus) {
     setCurriculums((prev) => {
-  return prev.map((curriculum) => {
-    if (curriculum.id === id) {
-      return {
-        ...curriculum,
-        status: status,
-      };
-    }
+      return prev.map((curriculum) => {
+        if (curriculum.id === id) {
+          return {
+            ...curriculum,
+            status: status,
+          };
+        }
 
-    return curriculum;
-  });
-});
+        return curriculum;
+      });
+    });
   }
 
   // 学習状況を一括更新
@@ -87,11 +90,17 @@ export default function LearningProgressEditPage() {
       }));
 
       await updateLearningProgress(requestData);
-
       navigate("/mypage");
+      showFlashMessage("success", "更新が完了しました");
     } catch (error) {
       console.error(error);
       setError("学習状況の更新に失敗しました。");
+
+      window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: "smooth",
+      });
     } finally {
       setIsSaving(false);
     }
@@ -109,7 +118,8 @@ export default function LearningProgressEditPage() {
         </p>
 
         {error && (
-          <p className="bg-red-50 text-red-600 text-sm rounded-md p-4 mb-5">
+          <p className="flex justify-center items-center gap-2 bg-red-50 text-red-600 text-sm rounded-md p-4 mb-5">
+            <CircleAlert size={18} className="shrink-0" />
             {error}
           </p>
         )}

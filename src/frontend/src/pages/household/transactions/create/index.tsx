@@ -37,7 +37,7 @@ export default function TransactionCreatePage() {
   }
 
   return (
-    <main className="max-w-5xl mx-auto px-4 sm:px-8 py-10">
+    <main className="w-full max-w-xl mx-auto px-4 sm:px-8 py-10">
       <h1 className="text-2xl font-bold text-center mb-8">家計簿登録</h1>
 
       <TransactionForm
