@@ -25,12 +25,8 @@ class CreateRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:50'],
             'email' => ['required', 'email', 'unique:users'],
-            'password' => [
-                'required',
-                'confirmed:passwordConfirmation',
-                'min:8',
-                'max:50',
-            ],
+            'password' => ['required', 'string', 'min:8'],
+            'passwordConfirmation' => ['required', 'string', 'same:password'],
         ];
     }
 }

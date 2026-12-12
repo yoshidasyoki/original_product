@@ -68,7 +68,7 @@ function TransactionEditor({ id }: { id: number }) {
   }
 
   return (
-    <main className="max-w-xl mx-auto px-6 py-12">
+    <main className="w-full max-w-xl mx-auto px-6 py-12">
       <h1 className="text-2xl font-bold text-center mb-8">収支データの編集</h1>
 
       <TransactionForm

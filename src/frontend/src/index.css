@@ -7,3 +7,21 @@
     --color-theme-400: #3EBA54;
     --color-theme-700: #2D9952;
 }
+
+@keyframes flash-message {
+    0% {
+        opacity: 0;
+    }
+
+    12.5% {
+        opacity: 1;
+    }
+
+    87.5% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}

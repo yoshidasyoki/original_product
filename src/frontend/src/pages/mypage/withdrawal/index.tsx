@@ -7,6 +7,7 @@ import { ApiError } from "../../../api/ApiError";
 import { deleteAccount } from "../../../api/account";
 import { useAuth } from "../../../contexts/AuthContext";
 import Button from "../../../components/Button";
+import Input from "../../../components/Input";
 
 const deletionItems = [
   "アカウント情報",
@@ -27,13 +28,6 @@ export default function AccountDeletePage() {
 
   // 退会処理を実行できるか判定
   const canSubmit = isAgreed && password !== "" && !isLoading;
-
-  // 入力欄のCSSデザインを定義
-  const inputClassName = `
-    w-full border border-gray-300 rounded-md
-    px-3 py-2 outline-none
-    focus:ring-1 focus:ring-gray-300
-  `;
 
   // 退会処理
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
@@ -62,6 +56,14 @@ export default function AccountDeletePage() {
       setPassword("");
       setIsLoading(false);
     }
+  }
+
+  function clearFieldError(name: string) {
+    setErrors((prev) => {
+      const newErrors = { ...prev };
+      delete newErrors[name];
+      return newErrors;
+    });
   }
 
   return (
@@ -124,20 +126,19 @@ export default function AccountDeletePage() {
             現在のパスワード
           </label>
 
-          <input
+          <Input
             id="password"
             type="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              clearFieldError("password");
+            }}
+            error={errors.password?.[0]}
             placeholder="パスワードを入力する"
-            className={inputClassName}
             disabled={isLoading}
             required
           />
-
-          {errors.password && (
-            <p className="text-red-600 text-xs mt-1">{errors.password[0]}</p>
-          )}
 
           <p className="mt-2 text-xs text-gray-500">
             本人確認のため、現在のパスワードを入力してください。

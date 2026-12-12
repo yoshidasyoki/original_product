@@ -12,6 +12,8 @@ import {
   Category,
   TransactionType,
 } from "../../../types/household";
+import { useFlashMessage } from "../../../contexts/FlashMessageContext";
+import Input from "../../../components/Input";
 
 type TransactionFormProps = {
   initialValues: TransactionFormType;
@@ -24,6 +26,8 @@ export default function TransactionForm({
   onSubmit,
   submitLabel = "登録する",
 }: TransactionFormProps) {
+  const { showFlashMessage } = useFlashMessage();
+
   // フォーム情報
   const [type, setType] = useState(initialValues.type);
   const [date, setDate] = useState(initialValues.date);
@@ -85,7 +89,7 @@ export default function TransactionForm({
   // 保存可能か判定
   const canSubmit =
     date !== "" &&
-    amount !== 0 &&
+    memo !== "" &&
     Number.isInteger(Number(amount)) &&
     Number(amount) > 0 &&
     isValidCategory &&
@@ -111,24 +115,30 @@ export default function TransactionForm({
         amount: Number(amount),
         categoryId: categoryId,
       });
+      showFlashMessage("success", "保存しました");
     } catch (error) {
       console.error(error);
       if (error instanceof ApiError && error.response?.status === 422) {
         setErrors(error.response.errors ?? {});
       }
       setError("収支データの保存に失敗しました。");
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
     } finally {
       setIsSaving(false);
     }
   }
 
-  const inputClassName = `
-    border border-gray-300 rounded-md
-    px-3 py-2 bg-white
-    focus:outline-none focus:border-theme-300
-    focus:ring-1 focus:ring-theme-300
-    disabled:bg-gray-100
-  `;
+  // 指定した入力項目のエラーを解除
+  function clearFieldError(name: string) {
+    setErrors((prev) => {
+      const newErrors = { ...prev };
+      delete newErrors[name];
+      return newErrors;
+    });
+  }
 
   return (
     <>
@@ -152,18 +162,18 @@ export default function TransactionForm({
             </label>
 
             <div>
-              <input
+              <Input
                 id="date"
                 type="date"
                 value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className={`${inputClassName} w-full sm:w-60`}
+                onChange={(e) => {
+                  setDate(e.target.value);
+                  clearFieldError("date");
+                }}
+                error={errors.date?.[0]}
+                className="w-full sm:w-60"
                 required
               />
-
-              {errors.date?.[0] && (
-                <p className="text-red-500 text-xs mt-1">{errors.date[0]}</p>
-              )}
             </div>
           </div>
 
@@ -174,18 +184,18 @@ export default function TransactionForm({
             </label>
 
             <div>
-              <input
+              <Input
                 id="memo"
                 type="text"
                 value={memo}
-                onChange={(e) => setMemo(e.target.value)}
-                className={`${inputClassName} w-full`}
+                onChange={(e) => {
+                  setMemo(e.target.value);
+                  clearFieldError("memo");
+                }}
+                error={errors.memo?.[0]}
+                className="w-full"
                 placeholder="メモを入力"
               />
-
-              {errors.memo?.[0] && (
-                <p className="text-red-500 text-xs mt-1">{errors.memo[0]}</p>
-              )}
             </div>
           </div>
 
@@ -195,26 +205,25 @@ export default function TransactionForm({
               {type === "expense" ? "支出" : "収入"}
             </label>
 
-            <div>
-              <div className="flex items-center gap-3">
-                <input
+            <div className="flex items-start gap-3">
+              <div className="w-full min-w-0 sm:w-60">
+                <Input
                   id="amount"
                   type="number"
                   min="1"
                   step="1"
-                  value={amount}
-                  onChange={(e) => setAmount(Number(e.target.value))}
-                  className={`${inputClassName} w-full min-w-0 sm:w-60`}
+                  value={amount === 0 ? "" : amount}
+                  onChange={(e) => {
+                    setAmount(Number(e.target.value));
+                    clearFieldError("amount");
+                  }}
+                  error={errors.amount?.[0]}
                   placeholder="0"
                   required
                 />
-
-                <span className="text-sm shrink-0">円</span>
               </div>
 
-              {errors.amount?.[0] && (
-                <p className="text-red-500 text-xs mt-1">{errors.amount[0]}</p>
-              )}
+              <span className="text-sm shrink-0 pt-2">円</span>
             </div>
           </div>
 

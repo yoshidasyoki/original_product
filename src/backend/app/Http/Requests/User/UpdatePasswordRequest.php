@@ -24,12 +24,8 @@ class UpdatePasswordRequest extends FormRequest
     {
         return [
             'currentPassword' => ['required'],
-            'password' => [
-                'required',
-                'confirmed:passwordConfirmation',
-                'min:8',
-                'max:50',
-            ],
+            'password' => ['required', 'string', 'min:8'],
+            'passwordConfirmation' => ['required', 'string', 'same:password'],
         ];
     }
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import type { SubmitEvent } from "react";
 
 import { simulatePastInvestment } from "../../../api/investment";
@@ -13,6 +13,7 @@ import PastSimulationResult from "./PastSimulationResult";
 const PRODUCT_ID = 1; // S&P500(トータルリターン)のプロダクトID
 
 export default function PastSimulationSection() {
+  const resultRef = useRef<HTMLDivElement>(null);
   const [form, setForm] = useState({
     monthlyAmount: 30000,
     startYear: 2020,
@@ -28,6 +29,16 @@ export default function PastSimulationSection() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [errors, setErrors] = useState({});
+
+  // シミュレーション結果が表示されたらスクロール
+  useEffect(() => {
+    if (!result) return;
+
+    resultRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }, [result]);
 
   // 入力値の変更を反映
   function handleChange(name: keyof PastSimulationFormType, value: number) {
@@ -120,7 +131,9 @@ export default function PastSimulationSection() {
       )}
 
       {result && executedForm && (
-        <PastSimulationResult result={result} form={executedForm} />
+        <div ref={resultRef} className="scroll-mt-24">
+          <PastSimulationResult result={result} form={executedForm} />
+        </div>
       )}
     </section>
   );

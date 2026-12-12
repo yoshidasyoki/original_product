@@ -3,6 +3,9 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 
 import { AuthProvider } from "./contexts/AuthContext";
+import { FlashMessageProvider } from "./contexts/FlashMessageContext";
+import FlashMessage from "./components/FlashMessage";
+import ScrollToTop from "./components/ScrollToTop";
 import App from "./App";
 import "./index.css";
 
@@ -14,9 +17,13 @@ if (!root) {
 createRoot(root).render(
   <StrictMode>
     <BrowserRouter>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
+      <ScrollToTop />
+      <FlashMessageProvider>
+        <AuthProvider>
+          <App />
+          <FlashMessage />
+        </AuthProvider>
+      </FlashMessageProvider>
     </BrowserRouter>
   </StrictMode>,
 );
