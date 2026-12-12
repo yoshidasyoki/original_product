@@ -11,6 +11,9 @@ class Curriculum extends Model
 {
     protected $table = 'curriculums';
 
+    /**
+     * @return HasMany<UserLearningProgress, $this>
+     */
     public function learningProgress(): HasMany
     {
         return $this->hasMany(UserLearningProgress::class);

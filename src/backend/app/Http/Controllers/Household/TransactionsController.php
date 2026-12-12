@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Household;
 use Carbon\Carbon;
 
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 use App\Http\Controllers\Controller;
@@ -20,7 +19,7 @@ class TransactionsController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(IndexRequest $request)
+    public function index(IndexRequest $request): JsonResponse
     {
         $month = $request->query('month') ?? now()->format('Y-m');
 

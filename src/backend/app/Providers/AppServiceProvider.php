@@ -25,7 +25,7 @@ class AppServiceProvider extends ServiceProvider
         // 一般的な処理（1分間に60回）
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)
-                ->by($request->user()?->id ?? $request->ip());
+                ->by($request->user()->id ?? $request->ip());
         });
 
         // ログイン処理（1分間に5回）

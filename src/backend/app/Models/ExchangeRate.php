@@ -8,5 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable(['base_currency', 'quote_currency', 'rate', 'record_date'])]
 class ExchangeRate extends Model
 {
-    //
+    protected function casts(): array
+    {
+        return [
+            'rate' => 'float',
+        ];
+    }
 }

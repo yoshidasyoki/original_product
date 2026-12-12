@@ -4,7 +4,11 @@ namespace App\Http\Resources\Me;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Models\UserLearningProgress;
 
+/**
+ * @mixin UserLearningProgress
+ */
 class LearningProgressResource extends JsonResource
 {
     /**

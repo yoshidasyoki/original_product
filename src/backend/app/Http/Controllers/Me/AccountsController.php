@@ -23,7 +23,7 @@ class AccountsController extends Controller
         ]);
     }
 
-    public function update(UpdateInfoRequest $request)
+    public function update(UpdateInfoRequest $request): JsonResponse
     {
         $form = $request->validated();
         $user = $request->user();
@@ -49,7 +49,7 @@ class AccountsController extends Controller
         ], 200);
     }
 
-    public function updatePassword(UpdatePasswordRequest $request)
+    public function updatePassword(UpdatePasswordRequest $request): JsonResponse
     {
         $form = $request->validated();
         $user = $request->user();
@@ -72,7 +72,7 @@ class AccountsController extends Controller
         ], 200);
     }
 
-    public function destroy(DestroyRequest $request)
+    public function destroy(DestroyRequest $request): JsonResponse
     {
         $form = $request->validated();
         $user = $request->user();

@@ -2,14 +2,12 @@
 
 namespace App\Http\Controllers\Investment;
 
-use Illuminate\Http\Request;
-use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Investment\PastSimulations\StoreRequest;
 use App\Services\Investment\PastSimulationsService;
 use App\Models\InvestmentProduct;
-use App\Models\ExchangeRate;
 
 class PastSimulationsController extends Controller
 {
@@ -19,7 +17,7 @@ class PastSimulationsController extends Controller
         $this->service = new PastSimulationsService();
     }
 
-    public function simulate(StoreRequest $request, InvestmentProduct $product)
+    public function simulate(StoreRequest $request, InvestmentProduct $product): JsonResponse
     {
         $form = $request->validated();
         $result = $this->service->simulate($product, $form);
