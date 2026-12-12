@@ -2,9 +2,13 @@
 
 namespace App\Http\Resources\Household;
 
+use App\Models\HouseholdTransaction;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin HouseholdTransaction
+ */
 class TransactionResource extends JsonResource
 {
     /**

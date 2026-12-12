@@ -1,19 +1,16 @@
 <?php
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Crypt;
-use Illuminate\Contracts\Encryption\DecryptException;
-
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\UsersController;
-use App\Http\Controllers\Me\AccountsController;
-use App\Http\Controllers\Me\LearningProgressController;
 use App\Http\Controllers\Household\CategoriesController;
-use App\Http\Controllers\Household\TransactionsController;
 use App\Http\Controllers\Household\SummariesController;
+use App\Http\Controllers\Household\TransactionsController;
 use App\Http\Controllers\Investment\PastSimulationsController;
 use App\Http\Controllers\Investment\ProductsController;
+use App\Http\Controllers\Me\AccountsController;
+use App\Http\Controllers\Me\LearningProgressController;
+use App\Http\Controllers\UsersController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 // Route::get('/user', function (Request $request) {
 //     return $request->user();

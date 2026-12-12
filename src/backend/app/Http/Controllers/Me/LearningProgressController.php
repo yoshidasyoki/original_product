@@ -2,16 +2,14 @@
 
 namespace App\Http\Controllers\Me;
 
+use App\Http\Controllers\Controller;
+use App\Http\Requests\LearningProgress\UpdateAllRequest;
+use App\Http\Requests\LearningProgress\UpdateOneRequest;
+use App\Http\Resources\Me\LearningProgressResource;
+use App\Models\UserLearningProgress;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-
-use App\Http\Controllers\Controller;
-use App\Http\Requests\LearningProgress\UpdateOneRequest;
-use App\Http\Requests\LearningProgress\UpdateAllRequest;
-use App\Http\Resources\Me\LearningProgressResource;
-
-use App\Models\UserLearningProgress;
 
 class LearningProgressController extends Controller
 {

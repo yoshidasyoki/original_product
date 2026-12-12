@@ -2,13 +2,17 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['name', 'currency'])]
 class InvestmentProduct extends Model
 {
-    public function marketPrice()
+    /**
+     * @return HasMany<MarketPrice, $this>
+     */
+    public function marketPrice(): HasMany
     {
         return $this->hasMany(MarketPrice::class);
     }

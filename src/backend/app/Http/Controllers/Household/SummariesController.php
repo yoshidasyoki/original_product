@@ -2,16 +2,15 @@
 
 namespace App\Http\Controllers\Household;
 
-use Carbon\Carbon;
-use Illuminate\Http\Request;
-
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Household\Summaries\IndexRequest;
 use App\Models\HouseholdTransaction;
+use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 
 class SummariesController extends Controller
 {
-    public function index(IndexRequest $request)
+    public function index(IndexRequest $request): JsonResponse
     {
         $month = $request->query('month') ?? now()->format('Y-m');
         $type = $request->query('type') ?? null;
@@ -38,7 +37,7 @@ class SummariesController extends Controller
                 'categoryName' => $summary->householdCategory->name,
                 'icon' => $summary->householdCategory->icon,
                 'type' => $summary->householdCategory->type,
-                'totalAmount' => $summary->total_amount,
+                'totalAmount' => (int) $summary->getAttribute('total_amount'),
             ];
         });
 
@@ -69,8 +68,8 @@ class SummariesController extends Controller
                     'expense' => $expense,
                     'balance' => $balance,
                 ],
-                'categorySummaries' => $result
-            ]
+                'categorySummaries' => $result,
+            ],
         ]);
     }
 }

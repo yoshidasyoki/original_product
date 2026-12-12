@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Investment;
 
 use App\Http\Controllers\Controller;
 use App\Models\InvestmentProduct;
-use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 
 class ProductsController extends Controller
 {
-    public function index()
+    public function index(): JsonResponse
     {
         $products = InvestmentProduct::query()
             ->join(

@@ -2,11 +2,9 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\ExchangeRate;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Http;
-
-use App\Models\ExchangeRate;
 
 class ExchangeRateSeeder extends Seeder
 {

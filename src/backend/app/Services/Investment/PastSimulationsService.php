@@ -2,14 +2,70 @@
 
 namespace App\Services\Investment;
 
-use Carbon\Carbon;
-
-use App\Models\InvestmentProduct;
 use App\Models\ExchangeRate;
+use App\Models\InvestmentProduct;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 
+/**
+ * @phpstan-type SimulationForm array{
+ *     startMonth: string,
+ *     endMonth: string,
+ *     monthlyAmount: int,
+ *     currency: string
+ * }
+ * @phpstan-type MonthlyResult array{
+ *     month: string,
+ *     principal: int,
+ *     assetValue: int
+ * }
+ * @phpstan-type SearchCondition array{
+ *     name: string,
+ *     searchDates: Builder<InvestmentProduct>,
+ *     defaultCurrency: string,
+ *     requestCurrency: string
+ * }
+ * @phpstan-type PastPrices array{
+ *     metaData: array{
+ *         name: string,
+ *         currency: string
+ *     },
+ *     body: list<array{
+ *         price: float,
+ *         record_date: string
+ *     }>
+ * }
+ * @phpstan-type ExchangeRates array{
+ *     metaData: array{
+ *         baseCurrency: string,
+ *         quoteCurrency: string
+ *     },
+ *     body: array<string, array{
+ *         record_date: string,
+ *         rate: float
+ *     }>
+ * }
+ * @phpstan-type SimulationResult array{
+ *     name: string,
+ *     startMonth: string,
+ *     endMonth: string,
+ *     monthlyAmount: int,
+ *     contributionMonths: int,
+ *     principal: int,
+ *     assetValue: int,
+ *     profit: int,
+ *     currency: string,
+ *     returnRate: float,
+ *     simulationData: list<MonthlyResult>
+ * }
+ */
 class PastSimulationsService
 {
-    public function simulate(InvestmentProduct $product, array $form)
+    /**
+     * @param  SimulationForm  $form
+     * @return SimulationResult
+     */
+    public function simulate(InvestmentProduct $product, array $form): array
     {
         // シミュレーションの実行条件を整理
         $searchCondition = $this->getSearchCondition($product, $form);
@@ -51,7 +107,11 @@ class PastSimulationsService
     }
 
     // シミュレーションの検索条件を整理するメソッド
-    private function getSearchCondition(InvestmentProduct $product, array $form)
+    /**
+     * @param  SimulationForm  $form
+     * @return SearchCondition
+     */
+    private function getSearchCondition(InvestmentProduct $product, array $form): array
     {
         // market_pricesテーブルに登録されている月初データを配列で取得
         $startDate = Carbon::createFromFormat('!Y-m', $form['startMonth'])->startOfMonth();
@@ -88,7 +148,11 @@ class PastSimulationsService
     }
 
     // 指定した条件の株価データを取得するメソッド
-    private function getPastPrices(array $searchCondition)
+    /**
+     * @param  SearchCondition  $searchCondition
+     * @return PastPrices
+     */
+    private function getPastPrices(array $searchCondition): array
     {
         $simulationData = InvestmentProduct::query()
             ->join(
@@ -116,13 +180,17 @@ class PastSimulationsService
     }
 
     // 指定した日付データの為替レートを取得するメソッド
-    private function getExchangeRates(array $dates, string $baseCurrency, string $quoteCurrency)
+    /**
+     * @param  list<string>  $dates
+     * @return ExchangeRates
+     */
+    private function getExchangeRates(array $dates, string $baseCurrency, string $quoteCurrency): array
     {
         $exchangeRates = ExchangeRate::query()
             ->whereIn('record_date', $dates)
             ->where('base_currency', $baseCurrency)
             ->where('quote_currency', $quoteCurrency)
-            ->get(['record_date', 'rate',])
+            ->get(['record_date', 'rate'])
             ->keyBy('record_date')
             ->toArray();
 
@@ -136,14 +204,21 @@ class PastSimulationsService
     }
 
     // ファンド・指数の通貨単位をリクエストの通貨に換算する
+    /**
+     * @param  PastPrices  $pastPrices
+     * @param  ExchangeRates  $exchangeRates
+     * @return PastPrices
+     */
     private function convertRate(array $pastPrices, array $exchangeRates): array
     {
         $rateRecords = $exchangeRates['body'];  // 為替レートの配列データ
         $pastPriceRecords = $pastPrices['body'];
 
         $convertedPrices = [
-            'name' => $pastPrices['metaData']['name'],
-            'currency' => $exchangeRates['metaData']['quoteCurrency'],
+            'metaData' => [
+                'name' => $pastPrices['metaData']['name'],
+                'currency' => $exchangeRates['metaData']['quoteCurrency'],
+            ],
             'body' => [],
         ];
         foreach ($pastPriceRecords as $pastPriceRecord) {
@@ -159,7 +234,11 @@ class PastSimulationsService
     }
 
     // シミュレーションの演算処理
-    private function calcSimulate(array $pastPrices, int $monthlyAmount)
+    /**
+     * @param  PastPrices  $pastPrices
+     * @return list<MonthlyResult>
+     */
+    private function calcSimulate(array $pastPrices, int $monthlyAmount): array
     {
         $result = [];
 

@@ -4,7 +4,6 @@ namespace App\Policies;
 
 use App\Models\HouseholdTransaction;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class HouseholdTransactionPolicy
 {
@@ -21,7 +20,7 @@ class HouseholdTransactionPolicy
      */
     public function view(User $user, HouseholdTransaction $householdTransaction): bool
     {
-        return ($user->id === $householdTransaction->user_id);
+        return $user->id === $householdTransaction->user_id;
     }
 
     /**
@@ -37,7 +36,7 @@ class HouseholdTransactionPolicy
      */
     public function update(User $user, HouseholdTransaction $householdTransaction): bool
     {
-        return ($user->id === $householdTransaction->user_id);
+        return $user->id === $householdTransaction->user_id;
     }
 
     /**
@@ -45,7 +44,7 @@ class HouseholdTransactionPolicy
      */
     public function delete(User $user, HouseholdTransaction $householdTransaction): bool
     {
-        return ($user->id === $householdTransaction->user_id);
+        return $user->id === $householdTransaction->user_id;
     }
 
     /**

@@ -29,7 +29,7 @@ class CreateRequest extends FormRequest
                 'required',
                 'confirmed:passwordConfirmation',
                 'min:8',
-                'max:50'
+                'max:50',
             ],
         ];
     }
