@@ -35,7 +35,7 @@
         }
     },
     "scripts": {
-        "pint": "vendor/bin/sail pint",
+        "pint": "php vendor/bin/pint",
         "stan": "php vendor/bin/phpstan analyse",
         "setup": [
             "composer install",

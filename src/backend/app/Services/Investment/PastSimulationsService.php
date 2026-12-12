@@ -2,11 +2,10 @@
 
 namespace App\Services\Investment;
 
+use App\Models\ExchangeRate;
+use App\Models\InvestmentProduct;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
-
-use App\Models\InvestmentProduct;
-use App\Models\ExchangeRate;
 
 /**
  * @phpstan-type SimulationForm array{
@@ -15,20 +14,17 @@ use App\Models\ExchangeRate;
  *     monthlyAmount: int,
  *     currency: string
  * }
- *
  * @phpstan-type MonthlyResult array{
  *     month: string,
  *     principal: int,
  *     assetValue: int
  * }
- *
  * @phpstan-type SearchCondition array{
  *     name: string,
  *     searchDates: Builder<InvestmentProduct>,
  *     defaultCurrency: string,
  *     requestCurrency: string
  * }
- *
  * @phpstan-type PastPrices array{
  *     metaData: array{
  *         name: string,
@@ -39,7 +35,6 @@ use App\Models\ExchangeRate;
  *         record_date: string
  *     }>
  * }
- *
  * @phpstan-type ExchangeRates array{
  *     metaData: array{
  *         baseCurrency: string,
@@ -50,7 +45,6 @@ use App\Models\ExchangeRate;
  *         rate: float
  *     }>
  * }
- *
  * @phpstan-type SimulationResult array{
  *     name: string,
  *     startMonth: string,
@@ -65,11 +59,10 @@ use App\Models\ExchangeRate;
  *     simulationData: list<MonthlyResult>
  * }
  */
-
 class PastSimulationsService
 {
     /**
-     * @param SimulationForm $form
+     * @param  SimulationForm  $form
      * @return SimulationResult
      */
     public function simulate(InvestmentProduct $product, array $form): array
@@ -115,7 +108,7 @@ class PastSimulationsService
 
     // シミュレーションの検索条件を整理するメソッド
     /**
-     * @param SimulationForm $form
+     * @param  SimulationForm  $form
      * @return SearchCondition
      */
     private function getSearchCondition(InvestmentProduct $product, array $form): array
@@ -156,7 +149,7 @@ class PastSimulationsService
 
     // 指定した条件の株価データを取得するメソッド
     /**
-     * @param SearchCondition $searchCondition
+     * @param  SearchCondition  $searchCondition
      * @return PastPrices
      */
     private function getPastPrices(array $searchCondition): array
@@ -188,7 +181,7 @@ class PastSimulationsService
 
     // 指定した日付データの為替レートを取得するメソッド
     /**
-     * @param list<string> $dates
+     * @param  list<string>  $dates
      * @return ExchangeRates
      */
     private function getExchangeRates(array $dates, string $baseCurrency, string $quoteCurrency): array
@@ -197,7 +190,7 @@ class PastSimulationsService
             ->whereIn('record_date', $dates)
             ->where('base_currency', $baseCurrency)
             ->where('quote_currency', $quoteCurrency)
-            ->get(['record_date', 'rate',])
+            ->get(['record_date', 'rate'])
             ->keyBy('record_date')
             ->toArray();
 
@@ -212,8 +205,8 @@ class PastSimulationsService
 
     // ファンド・指数の通貨単位をリクエストの通貨に換算する
     /**
-     * @param PastPrices $pastPrices
-     * @param ExchangeRates $exchangeRates
+     * @param  PastPrices  $pastPrices
+     * @param  ExchangeRates  $exchangeRates
      * @return PastPrices
      */
     private function convertRate(array $pastPrices, array $exchangeRates): array
@@ -242,7 +235,7 @@ class PastSimulationsService
 
     // シミュレーションの演算処理
     /**
-     * @param PastPrices $pastPrices
+     * @param  PastPrices  $pastPrices
      * @return list<MonthlyResult>
      */
     private function calcSimulate(array $pastPrices, int $monthlyAmount): array

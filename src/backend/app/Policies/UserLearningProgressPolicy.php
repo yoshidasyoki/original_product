@@ -4,7 +4,6 @@ namespace App\Policies;
 
 use App\Models\User;
 use App\Models\UserLearningProgress;
-use Illuminate\Auth\Access\Response;
 
 class UserLearningProgressPolicy
 {
@@ -37,7 +36,7 @@ class UserLearningProgressPolicy
      */
     public function update(User $user, UserLearningProgress $userLearningProgress): bool
     {
-        return ($user->id === $userLearningProgress->user_id);
+        return $user->id === $userLearningProgress->user_id;
     }
 
     /**

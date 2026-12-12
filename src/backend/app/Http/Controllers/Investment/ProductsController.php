@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers\Investment;
 
-use Illuminate\Http\JsonResponse;
-
 use App\Http\Controllers\Controller;
 use App\Models\InvestmentProduct;
+use Illuminate\Http\JsonResponse;
 
 class ProductsController extends Controller
 {

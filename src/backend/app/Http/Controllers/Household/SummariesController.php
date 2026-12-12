@@ -2,13 +2,11 @@
 
 namespace App\Http\Controllers\Household;
 
-use Carbon\Carbon;
-use Illuminate\Http\Request;
-use Illuminate\Http\JsonResponse;
-
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Household\Summaries\IndexRequest;
 use App\Models\HouseholdTransaction;
+use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 
 class SummariesController extends Controller
 {
@@ -70,8 +68,8 @@ class SummariesController extends Controller
                     'expense' => $expense,
                     'balance' => $balance,
                 ],
-                'categorySummaries' => $result
-            ]
+                'categorySummaries' => $result,
+            ],
         ]);
     }
 }

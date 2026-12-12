@@ -2,15 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Http\JsonResponse;
-
 use App\Http\Requests\User\CreateRequest;
 use App\Http\Resources\UserResource;
-use App\Models\User;
 use App\Models\Curriculum;
+use App\Models\User;
 use App\Models\UserLearningProgress;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class UsersController extends Controller
 {

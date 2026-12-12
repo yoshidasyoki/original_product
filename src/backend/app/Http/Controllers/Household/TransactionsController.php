@@ -2,17 +2,14 @@
 
 namespace App\Http\Controllers\Household;
 
-use Carbon\Carbon;
-
-use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Gate;
-
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Household\Transactions\IndexRequest;
 use App\Http\Requests\Household\Transactions\SaveRequest;
 use App\Http\Resources\Household\TransactionResource;
-
 use App\Models\HouseholdTransaction;
+use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Gate;
 
 class TransactionsController extends Controller
 {
@@ -56,8 +53,8 @@ class TransactionsController extends Controller
                     'expense' => $expense,
                     'balance' => $balance,
                 ],
-                'transactions' => TransactionResource::collection($transactions)
-            ]
+                'transactions' => TransactionResource::collection($transactions),
+            ],
         ]);
     }
 
@@ -88,6 +85,7 @@ class TransactionsController extends Controller
     public function show(HouseholdTransaction $transaction): JsonResponse
     {
         Gate::authorize('view', $transaction);
+
         return response()->json([
             'data' => new TransactionResource($transaction),
         ]);

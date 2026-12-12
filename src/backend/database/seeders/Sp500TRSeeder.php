@@ -2,11 +2,9 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
-
 use App\Models\InvestmentProduct;
 use App\Models\MarketPrice;
+use Illuminate\Database\Seeder;
 
 class Sp500TRSeeder extends Seeder
 {
@@ -36,7 +34,7 @@ class Sp500TRSeeder extends Seeder
         $rows = [];
 
         while (($data = fgetcsv($file)) !== false) {
-            if (count($data) !== 2 || !is_numeric($data[1])) {
+            if (count($data) !== 2 || ! is_numeric($data[1])) {
                 continue;
             }
 
@@ -58,7 +56,7 @@ class Sp500TRSeeder extends Seeder
             }
         }
 
-        if (!empty($rows)) {
+        if (! empty($rows)) {
             MarketPrice::upsert(
                 $rows,
                 ['investment_product_id', 'record_date'],

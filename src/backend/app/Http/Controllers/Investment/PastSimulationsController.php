@@ -2,19 +2,19 @@
 
 namespace App\Http\Controllers\Investment;
 
-use Illuminate\Http\JsonResponse;
-
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Investment\PastSimulations\StoreRequest;
-use App\Services\Investment\PastSimulationsService;
 use App\Models\InvestmentProduct;
+use App\Services\Investment\PastSimulationsService;
+use Illuminate\Http\JsonResponse;
 
 class PastSimulationsController extends Controller
 {
     private PastSimulationsService $service;
+
     public function __construct()
     {
-        $this->service = new PastSimulationsService();
+        $this->service = new PastSimulationsService;
     }
 
     public function simulate(StoreRequest $request, InvestmentProduct $product): JsonResponse
