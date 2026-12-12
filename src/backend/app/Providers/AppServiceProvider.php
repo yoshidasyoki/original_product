@@ -34,9 +34,9 @@ class AppServiceProvider extends ServiceProvider
                 ->by($request->ip());
         });
 
-        // ユーザー登録（1分間に3回）
+        // ユーザー登録（1分間に10回）
         RateLimiter::for('account-register', function (Request $request) {
-            return Limit::perMinute(3)
+            return Limit::perMinute(10)
                 ->by($request->ip());
         });
 

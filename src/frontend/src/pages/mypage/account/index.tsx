@@ -9,6 +9,7 @@ import { updateAccountInfo } from "../../../api/account";
 import type { User } from "../../../types/user";
 import { ApiError } from "../../../api/ApiError";
 import Button from "../../../components/Button";
+import Input from "../../../components/Input";
 
 export default function AccountEditPage() {
   const { user } = useAuth();
@@ -27,12 +28,12 @@ function AccountEditForm({ user }: { user: User | null }) {
 
   const [error, setError] = useState("");
   const [errors, setErrors] = useState<Record<string, string[]>>({});
-  const [isLoading, setIsLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    if (isLoading) return;
+    if (isSaving) return;
 
     // フロント側のバリデーションチェック
     const validationErrors = validate();
@@ -50,7 +51,7 @@ function AccountEditForm({ user }: { user: User | null }) {
 
     setError("");
     setErrors({});
-    setIsLoading(true);
+    setIsSaving(true);
 
     try {
       await updateAccountInfo(name, email, password);
@@ -71,9 +72,17 @@ function AccountEditForm({ user }: { user: User | null }) {
         behavior: "smooth",
       });
     } finally {
-      setPassword("");
-      setIsLoading(false);
+      setIsSaving(false);
     }
+  }
+
+  // 指定した入力項目のエラーを解除
+  function clearFieldError(name: string) {
+    setErrors((prev) => {
+      const newErrors = { ...prev };
+      delete newErrors[name];
+      return newErrors;
+    });
   }
 
   // フロント側でのバリデーションチェック項目を定義
@@ -96,13 +105,6 @@ function AccountEditForm({ user }: { user: User | null }) {
 
     return validationErrors;
   }
-
-  // 入力欄のCSSデザインを定義
-  const inputClassName = `
-    w-full border border-gray-300 rounded-md
-    px-3 py-2 outline-none
-    focus:ring-1 focus:ring-gray-300
-  `;
 
   return (
     <main className="px-4 pt-12 pb-16 md:pt-16">
@@ -147,19 +149,18 @@ function AccountEditForm({ user }: { user: User | null }) {
               ユーザー名
             </label>
 
-            <input
+            <Input
               id="name"
               type="text"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                clearFieldError("name");
+              }}
+              error={errors.name?.[0]}
               autoComplete="name"
-              className={inputClassName}
               required
             />
-
-            {errors.name && (
-              <p className="text-red-600 text-xs mt-1">{errors.name[0]}</p>
-            )}
           </div>
 
           {/* メールアドレス */}
@@ -168,19 +169,18 @@ function AccountEditForm({ user }: { user: User | null }) {
               メールアドレス
             </label>
 
-            <input
+            <Input
               id="email"
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                clearFieldError("email");
+              }}
+              error={errors.email?.[0]}
               autoComplete="email"
-              className={inputClassName}
               required
             />
-
-            {errors.email && (
-              <p className="text-red-600 text-xs mt-1">{errors.email[0]}</p>
-            )}
           </div>
 
           {/* 現在のパスワード */}
@@ -192,19 +192,18 @@ function AccountEditForm({ user }: { user: User | null }) {
               現在のパスワード
             </label>
 
-            <input
+            <Input
               id="password"
               type="password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                clearFieldError("password");
+              }}
+              error={errors.password?.[0]}
               autoComplete="current-password"
-              className={inputClassName}
               required
             />
-
-            {errors.password && (
-              <p className="text-red-600 text-xs mt-1">{errors.password[0]}</p>
-            )}
 
             <p className="mt-2 text-xs text-gray-500">
               本人確認のため、現在のパスワードを入力してください。
@@ -229,10 +228,10 @@ function AccountEditForm({ user }: { user: User | null }) {
 
           <Button
             type="submit"
-            disabled={isLoading}
+            disabled={isSaving}
             className="w-full text-sm px-2 py-3"
           >
-            {isLoading ? "保存中..." : "保存する"}
+            {isSaving ? "保存中..." : "保存する"}
           </Button>
         </div>
       </form>

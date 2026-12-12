@@ -58,7 +58,7 @@ class AccountsController extends Controller
             return response()->json([
                 'message' => 'The provided data is invalid.',
                 'errors' => [
-                    'current_password' => ['現在のパスワードが一致しません。'],
+                    'currentPassword' => ['現在のパスワードが一致しません。'],
                 ],
             ], 422);
         }

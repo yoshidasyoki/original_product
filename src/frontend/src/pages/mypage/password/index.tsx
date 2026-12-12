@@ -7,6 +7,7 @@ import { useFlashMessage } from "../../../contexts/FlashMessageContext";
 import { updatePassword } from "../../../api/account";
 import { ApiError } from "../../../api/ApiError";
 import Button from "../../../components/Button";
+import Input from "../../../components/Input";
 
 export default function PasswordEditPage() {
   const navigate = useNavigate();
@@ -18,20 +19,14 @@ export default function PasswordEditPage() {
 
   const [error, setError] = useState("");
   const [errors, setErrors] = useState<Record<string, string[]>>({});
-  const [isLoading, setIsLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
-  // 入力欄のCSSデザインを定義
-  const inputClassName = `
-    w-full border border-gray-300 rounded-md
-    px-3 py-2 outline-none
-    focus:ring-1 focus:ring-gray-300
-  `;
-
+  console.log(errors);
   // パスワード変更処理
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    if (isLoading) return;
+    if (isSaving) return;
 
     // フロント側のバリデーションチェック
     const validationErrors = validate();
@@ -49,7 +44,7 @@ export default function PasswordEditPage() {
 
     setError("");
     setErrors({});
-    setIsLoading(true);
+    setIsSaving(true);
 
     try {
       await updatePassword(currentPassword, password, passwordConfirmation);
@@ -71,10 +66,7 @@ export default function PasswordEditPage() {
         behavior: "smooth",
       });
     } finally {
-      setCurrentPassword("");
-      setPassword("");
-      setPasswordConfirmation("");
-      setIsLoading(false);
+      setIsSaving(false);
     }
   }
 
@@ -93,10 +85,21 @@ export default function PasswordEditPage() {
         "パスワードは50文字以内で入力してください。",
       ];
     } else if (password !== passwordConfirmation) {
-      validationErrors.password = ["パスワードと確認用の入力が一致しません。"];
+      validationErrors.passwordConfirmation = [
+        "パスワードと確認用パスワードの入力が一致しません。",
+      ];
     }
 
     return validationErrors;
+  }
+
+  // 指定した入力項目のエラーを解除
+  function clearFieldError(name: string) {
+    setErrors((prev) => {
+      const newErrors = { ...prev };
+      delete newErrors[name];
+      return newErrors;
+    });
   }
 
   return (
@@ -126,8 +129,8 @@ export default function PasswordEditPage() {
             role="alert"
             className="
               flex items-center justify-center gap-2
-              py-2 mb-4 text-center text-red-600 text-sm
-              bg-red-50 py-3 rounded-lg
+              mb-4 text-center text-red-600 text-sm
+              bg-red-50 py-2 rounded-lg
             "
           >
             <CircleAlert size={20} className="shrink-0" />
@@ -145,21 +148,18 @@ export default function PasswordEditPage() {
               現在のパスワード
             </label>
 
-            <input
+            <Input
               id="currentPassword"
               type="password"
               value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
+              onChange={(e) => {
+                setCurrentPassword(e.target.value);
+                clearFieldError("currentPassword");
+              }}
+              error={errors.currentPassword?.[0]}
               autoComplete="current-password"
-              className={inputClassName}
               required
             />
-
-            {errors.current_password && (
-              <p className="text-red-600 text-xs mt-1">
-                {errors.current_password[0]}
-              </p>
-            )}
           </div>
 
           {/* 新しいパスワード */}
@@ -171,19 +171,18 @@ export default function PasswordEditPage() {
               新しいパスワード
             </label>
 
-            <input
+            <Input
               id="password"
               type="password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                clearFieldError("password");
+              }}
+              error={errors.password?.[0]}
               autoComplete="new-password"
-              className={inputClassName}
               required
             />
-
-            {errors.password && (
-              <p className="text-red-600 text-xs mt-1">{errors.password[0]}</p>
-            )}
           </div>
 
           {/* 新しいパスワード（確認） */}
@@ -195,21 +194,18 @@ export default function PasswordEditPage() {
               新しいパスワード（確認）
             </label>
 
-            <input
+            <Input
               id="passwordConfirmation"
               type="password"
               value={passwordConfirmation}
-              onChange={(e) => setPasswordConfirmation(e.target.value)}
+              onChange={(e) => {
+                setPasswordConfirmation(e.target.value);
+                clearFieldError("passwordConfirmation");
+              }}
+              error={errors.passwordConfirmation?.[0]}
               autoComplete="new-password"
-              className={inputClassName}
               required
             />
-
-            {errors.password_confirmation && (
-              <p className="text-red-600 text-xs mt-1">
-                {errors.password_confirmation[0]}
-              </p>
-            )}
           </div>
         </div>
 
@@ -224,7 +220,7 @@ export default function PasswordEditPage() {
             hoverBgColor="hover:bg-gray-100"
             textColor="text-gray-700"
             className="w-full text-sm px-2 py-3"
-            disabled={isLoading}
+            disabled={isSaving}
           >
             キャンセル
           </Button>
@@ -232,9 +228,9 @@ export default function PasswordEditPage() {
           <Button
             type="submit"
             className="w-full text-sm px-2 py-3"
-            disabled={isLoading}
+            disabled={isSaving}
           >
-            {isLoading ? "保存中..." : "保存する"}
+            {isSaving ? "保存中..." : "保存する"}
           </Button>
         </div>
       </form>

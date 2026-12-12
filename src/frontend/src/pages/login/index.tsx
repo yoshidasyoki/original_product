@@ -7,6 +7,7 @@ import { useAuth } from "../../contexts/AuthContext.js";
 import { useFlashMessage } from "../../contexts/FlashMessageContext";
 import { ApiError } from "../../api/ApiError";
 import Button from "../../components/Button";
+import Input from "../../components/Input";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -29,6 +30,12 @@ export default function LoginPage() {
     if (Object.keys(validationErrors).length > 0) {
       setError("入力内容を確認してください。");
       setErrors(validationErrors);
+
+      window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: "smooth",
+      });
       return;
     }
 
@@ -57,6 +64,12 @@ export default function LoginPage() {
       } else {
         setError("ログインに失敗しました。");
       }
+
+      window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: "smooth",
+      });
     } finally {
       setIsLoading(false);
     }
@@ -77,12 +90,14 @@ export default function LoginPage() {
     return validationErrors;
   }
 
-  // 入力欄のCSSデザインを定義
-  const inputClassName = `
-    w-full border border-gray-300 rounded-md
-    px-3 py-2 outline-none
-    focus:ring-1 focus:ring-gray-300
-  `;
+  // 指定した入力項目のエラーを解除
+  function clearFieldError(name: string) {
+    setErrors((prev) => {
+      const newErrors = { ...prev };
+      delete newErrors[name];
+      return newErrors;
+    });
+  }
 
   return (
     <main className="min-h-screen flex flex-col items-center justify-center bg-theme-50 px-6 py-12">
@@ -111,40 +126,36 @@ export default function LoginPage() {
               <label htmlFor="email" className="block text-sm mb-2">
                 メールアドレス
               </label>
-              <input
+              <Input
                 id="email"
                 name="email"
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  clearFieldError("email");
+                }}
+                error={errors.email?.[0]}
                 required
-                className={inputClassName}
               />
-
-              {errors.email && (
-                <p className="text-red-600 text-xs mt-1">{errors.email[0]}</p>
-              )}
             </div>
 
             <div>
               <label htmlFor="password" className="block text-sm mb-2">
                 パスワード
               </label>
-              <input
+              <Input
                 id="password"
                 name="password"
                 type="password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  clearFieldError("password");
+                }}
+                error={errors.password?.[0]}
                 required
-                className={inputClassName}
               />
-
-              {errors.password && (
-                <p className="text-red-600 text-xs mt-1">
-                  {errors.password[0]}
-                </p>
-              )}
             </div>
 
             {/* ログインボタン */}

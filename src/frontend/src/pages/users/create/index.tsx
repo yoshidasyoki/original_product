@@ -4,11 +4,14 @@ import { ArrowLeft } from "lucide-react";
 import type { SubmitEvent } from "react";
 import { ApiError } from "../../../api/ApiError";
 
+import { useFlashMessage } from "../../../contexts/FlashMessageContext";
 import register from "../../../api/users";
 import Button from "../../../components/Button";
+import Input from "../../../components/Input";
 
 export default function RegisterPage() {
   const navigate = useNavigate();
+  const { showFlashMessage } = useFlashMessage();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -18,27 +21,34 @@ export default function RegisterPage() {
   const [error, setError] = useState(""); // 全体のエラーを格納
   const [errors, setErrors] = useState<Record<string, string[]>>({}); // email, passwordなど個別のエラーを格納
 
-  const [isLoading, setIsLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   // アカウント作成の処理
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (isLoading) return;
+    if (isSaving) return;
 
     // フロント側のバリデーションチェック
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
       setError("入力内容を確認してください。");
       setErrors(validationErrors);
+
+      window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: "smooth",
+      });
       return;
     }
 
     setError("");
     setErrors({});
-    setIsLoading(true);
+    setIsSaving(true);
     try {
       await register(name, email, password, passwordConfirmation);
       navigate("/login");
+      showFlashMessage("success", "登録が完了しました");
     } catch (error) {
       console.error(error);
       if (error instanceof ApiError) {
@@ -48,17 +58,21 @@ export default function RegisterPage() {
           setErrors(error.response.errors ?? {});
           setError("入力内容を確認してください。");
         } else if (status === 429) {
-          setError(
-            "登録試行回数の上限に達しました。",
-          );
+          setError("登録試行回数の上限に達しました。");
         } else {
           setError("処理に失敗しました。");
         }
       } else {
         setError("処理に失敗しました。");
       }
+
+      window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: "smooth",
+      });
     } finally {
-      setIsLoading(false);
+      setIsSaving(false);
     }
   }
 
@@ -83,17 +97,22 @@ export default function RegisterPage() {
         "パスワードは50文字以内で入力してください。",
       ];
     } else if (password !== passwordConfirmation) {
-      validationErrors.password = ["パスワードと確認用の入力が一致しません。"];
+      validationErrors.passwordConfirmation = [
+        "パスワードと確認用の入力が一致しません。",
+      ];
     }
 
     return validationErrors;
   }
 
-  const inputClassName = `
-    w-full border border-gray-300 rounded-md
-    px-3 py-2 outline-none
-    focus:ring-1 focus:ring-gray-300
-  `;
+  // 指定した入力項目のエラーを解除
+  function clearFieldError(name: string) {
+    setErrors((prev) => {
+      const newErrors = { ...prev };
+      delete newErrors[name];
+      return newErrors;
+    });
+  }
 
   const labelClassName = "block text-sm mb-2";
 
@@ -125,19 +144,18 @@ export default function RegisterPage() {
               <label htmlFor="name" className={labelClassName}>
                 ユーザ名
               </label>
-              <input
+              <Input
                 id="name"
                 name="name"
                 type="text"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  clearFieldError("name");
+                }}
+                error={errors.name?.[0]}
                 required
-                className={inputClassName}
               />
-
-              {errors.name && (
-                <p className="text-red-600 text-xs mt-1">{errors.name[0]}</p>
-              )}
             </div>
 
             {/* メールアドレス */}
@@ -145,19 +163,18 @@ export default function RegisterPage() {
               <label htmlFor="email" className={labelClassName}>
                 メールアドレス
               </label>
-              <input
+              <Input
                 id="email"
                 name="email"
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  clearFieldError("email");
+                }}
+                error={errors.email?.[0]}
                 required
-                className={inputClassName}
               />
-
-              {errors.email && (
-                <p className="text-red-600 text-xs mt-1">{errors.email[0]}</p>
-              )}
             </div>
 
             {/* パスワード */}
@@ -165,21 +182,18 @@ export default function RegisterPage() {
               <label htmlFor="password" className={labelClassName}>
                 パスワード
               </label>
-              <input
+              <Input
                 id="password"
                 name="password"
                 type="password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  clearFieldError("password");
+                }}
+                error={errors.password?.[0]}
                 required
-                className={inputClassName}
               />
-
-              {errors.password && (
-                <p className="text-red-600 text-xs mt-1">
-                  {errors.password[0]}
-                </p>
-              )}
             </div>
 
             {/* パスワード確認 */}
@@ -187,25 +201,24 @@ export default function RegisterPage() {
               <label htmlFor="password_confirmation" className={labelClassName}>
                 パスワード（確認）
               </label>
-              <input
+              <Input
                 id="password_confirmation"
                 name="password_confirmation"
                 type="password"
                 value={passwordConfirmation}
-                onChange={(e) => setPasswordConfirmation(e.target.value)}
+                onChange={(e) => {
+                  setPasswordConfirmation(e.target.value);
+                  clearFieldError("passwordConfirmation");
+                }}
+                error={errors.passwordConfirmation?.[0]}
                 required
-                className={inputClassName}
               />
             </div>
 
             {/* 新規登録ボタン */}
             <div className="pt-3">
-              <Button
-                type="submit"
-                className="w-full py-2"
-                disabled={isLoading}
-              >
-                {isLoading ? "登録中..." : "新規登録"}
+              <Button type="submit" className="w-full py-2" disabled={isSaving}>
+                {isSaving ? "登録中..." : "新規登録"}
               </Button>
             </div>
           </form>
