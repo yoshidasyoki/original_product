@@ -95,7 +95,7 @@ export default function Step2Page() {
   }
 
   return (
-    <main className="max-w-4xl mx-auto px-4 sm:px-8 py-12">
+    <main className="w-full max-w-4xl mx-auto px-4 sm:px-8 py-12">
       {/* ページタイトル */}
       <section className="text-center mb-10">
         <div className="w-fit mx-auto text-left">
