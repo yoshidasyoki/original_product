@@ -18,8 +18,8 @@ export default function TransactionListSection({
     <section>
       <h2 className="text-xl font-semibold text-center mb-8">収支一覧</h2>
 
-      <div className="overflow-x-auto border border-gray-200 rounded-lg">
-        <table className="w-full min-w-[700px] text-sm">
+      <div className="w-full overflow-x-auto border border-gray-200 rounded-lg">
+        <table className={`w-full ${transactions.length ? "min-w-[700px]" : ""} text-sm`}>
           <thead className="bg-gray-100">
             <tr>
               {headers.map((header) => (
@@ -47,9 +47,9 @@ export default function TransactionListSection({
                 return (
                   <tr
                     key={transaction.id}
-                    className="border-t border-gray-200 hover:bg-gray-50"
+                    className="h-12 whitespace-nowrap border-t border-gray-200 hover:bg-gray-50"
                   >
-                    <td className="px-4 py-3 whitespace-nowrap text-center">
+                    <td className="px-4 py-3 text-center">
                       {transaction.date.replaceAll("-", "/")}
                     </td>
 
@@ -65,14 +65,16 @@ export default function TransactionListSection({
                       </span>
                     </td>
 
-                    <td className="px-4 py-3 whitespace-nowrap">
+                    <td className="px-4 py-3">
                       {transaction.category.name}
                     </td>
 
-                    <td className="px-4 py-3">{transaction.memo || "−"}</td>
+                    <td className="min-w-32 px-4 py-3">
+                      {transaction.memo || "−"}
+                    </td>
 
                     <td
-                      className={`px-4 py-3 text-right whitespace-nowrap ${
+                      className={`px-4 py-3 text-right ${
                         isIncome ? "text-green-600" : "text-gray-700"
                       }`}
                     >
@@ -80,21 +82,23 @@ export default function TransactionListSection({
                     </td>
 
                     {/* 編集 */}
-                    <td className="px-4 py-3">
+                    <td className="px-2 py-0">
                       <Link
+                        aria-label="編集"
                         to={`/household/transactions/${transaction.id}/edit`}
-                        className="flex justify-center text-gray-500 hover:text-theme-700"
+                        className="flex items-center justify-center mx-auto size-11 text-gray-500 hover:text-theme-700"
                       >
                         <SquarePen size={17} />
                       </Link>
                     </td>
 
                     {/* 削除 */}
-                    <td className="px-4 py-3 text-center">
+                    <td className="px-2 py-0">
                       <button
                         type="button"
+                        aria-label="削除"
                         onClick={() => onDelete(transaction.id)}
-                        className="text-gray-500 hover:text-red-500 cursor-pointer"
+                        className="flex items-center justify-center mx-auto size-11 text-gray-500 hover:text-red-500 cursor-pointer"
                       >
                         <Trash2 size={17} />
                       </button>
