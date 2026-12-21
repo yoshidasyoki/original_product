@@ -23,15 +23,23 @@ class UsersController extends Controller
                 'password' => Hash::make($request->input('password')),
             ]);
 
-            // ユーザ作成後に全てのカリキュラムに対して学習進捗を作成
+            // 学習進捗の登録データを作成
             $curriculums = Curriculum::all();
+            $progresses = [];
+            $now = now();
+
             foreach ($curriculums as $curriculum) {
-                UserLearningProgress::create([
+                $progresses[] = [
                     'user_id' => $user->id,
                     'curriculum_id' => $curriculum->id,
                     'status' => 'not_started',
-                ]);
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
             }
+
+            // 学習進捗を一括登録
+            UserLearningProgress::insert($progresses);
 
             return $user;
         });
