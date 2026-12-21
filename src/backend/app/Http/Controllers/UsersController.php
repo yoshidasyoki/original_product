@@ -22,7 +22,7 @@ class UsersController extends Controller
             $user = User::create([
                 'name' => $form['name'],
                 'email' => $form['email'],
-                'password' => Hash::make($form['password']),
+                'password' => $form['password'],
             ]);
 
             // 学習進捗の登録データを作成

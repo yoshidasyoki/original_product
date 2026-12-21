@@ -64,7 +64,7 @@ class AccountsController extends Controller
         }
 
         $user->fill([
-            'password' => Hash::make($form['password']),
+            'password' => $form['password'],
         ])->save();
 
         return response()->json([
