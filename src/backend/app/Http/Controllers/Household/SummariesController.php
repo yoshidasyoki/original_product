@@ -12,8 +12,10 @@ class SummariesController extends Controller
 {
     public function index(IndexRequest $request): JsonResponse
     {
-        $month = $request->query('month') ?? now()->format('Y-m');
-        $type = $request->query('type') ?? null;
+        $form = $request->validated();
+
+        $month = $form['month'] ?? now()->format('Y-m');
+        $type = $form['type'] ?? null;
 
         // 指定した年月の月初と月末の日付を取得
         $date = Carbon::createFromFormat('!Y-m', $month);

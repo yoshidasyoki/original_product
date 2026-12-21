@@ -15,12 +15,14 @@ class UsersController extends Controller
 {
     public function store(CreateRequest $request): JsonResponse
     {
-        $user = DB::transaction(function () use ($request) {
+        $form = $request->validated();
+
+        $user = DB::transaction(function () use ($form) {
             // ユーザ作成
             $user = User::create([
-                'name' => $request->input('name'),
-                'email' => $request->input('email'),
-                'password' => Hash::make($request->input('password')),
+                'name' => $form['name'],
+                'email' => $form['email'],
+                'password' => Hash::make($form['password']),
             ]);
 
             // 学習進捗の登録データを作成
