@@ -50,8 +50,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::get('/household/summaries', [SummariesController::class, 'index']);
 
     // 家計簿カテゴリ
-    Route::get('/household/categories', [CategoriesController::class, 'index'])
-        ->middleware('throttle:api');
+    Route::get('/household/categories', [CategoriesController::class, 'index']);
 
     // 学習状況
     Route::controller(LearningProgressController::class)->group(function () {
