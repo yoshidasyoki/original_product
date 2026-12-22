@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 
@@ -6,56 +6,43 @@ import { login as loginApi, logout as logoutApi } from "../api/auth";
 import { getLoggedInUser } from "../api/account";
 import type { User } from "../types/user";
 import { ApiError } from "../api/ApiError";
+import { AuthContext } from "./AuthContext";
 
 type AuthProviderProps = {
   children: ReactNode;
 };
 
-type AuthContextType = {
-  user: User | null;
-  isLoading: boolean;
-  isAuthenticated: boolean;
-  justLoggedOut: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  logout: () => Promise<void>;
-  clearAuth: () => void;
-  refreshUser: () => Promise<void>;
-};
-
-const AuthContext = createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [justLoggedOut, setJustLoggedOut] = useState(false);
   const { pathname } = useLocation();
 
-  useEffect(() => {
-    if (justLoggedOut && pathname === "/") {
-      setJustLoggedOut(false);
-    }
-  }, [justLoggedOut, pathname]);
-
-  // 初回表示時にログイン状態を確認
-  async function fetchUser(): Promise<void> {
-    try {
-      const response = await getLoggedInUser();
-      setUser(response.data);
-    } catch (error) {
-      setUser(null);
-
-      if (error instanceof ApiError) {
-        if (error.response.status !== 401) {
-          console.error("ユーザー情報の取得に失敗しました");
-        } else {
-          console.error(error);
-        }
-      }
-    } finally {
-      setIsLoading(false);
-    }
+  if (justLoggedOut && pathname === "/") {
+    setJustLoggedOut(false);
   }
 
+  // 初回表示時にログイン状態を確認
   useEffect(() => {
+    async function fetchUser(): Promise<void> {
+      try {
+        const response = await getLoggedInUser();
+        setUser(response.data);
+      } catch (error) {
+        setUser(null);
+
+        if (error instanceof ApiError) {
+          if (error.response.status !== 401) {
+            console.error("ユーザー情報の取得に失敗しました");
+          } else {
+            console.error(error);
+          }
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
     fetchUser();
   }, []);
 
@@ -100,15 +87,4 @@ export function AuthProvider({ children }: AuthProviderProps) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-// 各コンポーネントから認証情報を取得する
-export function useAuth(): AuthContextType {
-  const context = useContext(AuthContext);
-
-  if (context === null) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
-
-  return context;
 }

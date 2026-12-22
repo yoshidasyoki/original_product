@@ -11,35 +11,35 @@ import {
 } from "../../../api/learningProgress";
 
 export default function LearningCompleteButton({ curriculumId }: { curriculumId: number }) {
+  const { user } = useAuth();
+
+  return (
+    <ProgressButton
+      key={`${user?.id}:${curriculumId}`}
+      curriculumId={curriculumId}
+    />
+  );
+}
+
+function ProgressButton({ curriculumId }: { curriculumId: number }) {
   const location = useLocation();
 
   const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
 
   const [isCompleted, setIsCompleted] = useState(false);
-  const [isProgressLoading, setIsProgressLoading] = useState(true);
+  const [isProgressLoading, setIsProgressLoading] = useState(isAuthenticated);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
 
   // 学習進捗を取得
   useEffect(() => {
-    if (isAuthLoading) return;
-
-    if (!isAuthenticated) {
-      setIsCompleted(false);
-      setIsProgressLoading(false);
-      setError("");
-      return;
-    }
+    if (!isAuthenticated) return;
 
     async function fetchProgress() {
-      setIsProgressLoading(true);
-      setIsCompleted(false);
-      setError("");
-
       try {
         const progress = await getLearningProgressById(curriculumId);
         setIsCompleted(progress?.status === "completed");
-      } catch (error) {
+      } catch {
         setError("学習進捗の取得に失敗しました。");
       } finally {
         setIsProgressLoading(false);
@@ -47,7 +47,7 @@ export default function LearningCompleteButton({ curriculumId }: { curriculumId:
     }
 
     fetchProgress();
-  }, [isAuthenticated, isAuthLoading]);
+  }, [isAuthenticated, curriculumId]);
 
   // 学習完了ボタンの有効・無効判定
   const canSubmit =
@@ -67,7 +67,7 @@ export default function LearningCompleteButton({ curriculumId }: { curriculumId:
     try {
       await updateLearningProgressById(curriculumId, "completed");
       setIsCompleted(true);
-    } catch (error) {
+    } catch {
       setError("学習完了の記録に失敗しました。");
     } finally {
       setIsSaving(false);

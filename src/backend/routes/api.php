@@ -63,7 +63,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
 
 // ---- 認証状態に関わらず実行可能な処理 ----
 // 積立シミュレーション（過去実績）
-Route::post('/investment/products/{product}/past-simulations/', [PastSimulationsController::class, 'simulate'])
+Route::post('/investment/products/{product}/past-simulations', [PastSimulationsController::class, 'simulate'])
     ->middleware('throttle:simulate');
 Route::get('/investment/products', [ProductsController::class, 'index'])
     ->middleware('throttle:api');
