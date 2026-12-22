@@ -48,7 +48,7 @@ class UsersController extends Controller
 
         return response()->json([
             'message' => 'User created successfully',
-            'user' => new UserResource($user),
+            'data' => new UserResource($user),
         ], 201);
     }
 }
