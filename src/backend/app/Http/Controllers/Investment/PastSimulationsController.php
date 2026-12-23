@@ -10,12 +10,9 @@ use Illuminate\Http\JsonResponse;
 
 class PastSimulationsController extends Controller
 {
-    private PastSimulationsService $service;
-
-    public function __construct()
-    {
-        $this->service = new PastSimulationsService;
-    }
+    public function __construct(
+        private readonly PastSimulationsService $service
+    ) {}
 
     public function simulate(StoreRequest $request, InvestmentProduct $product): JsonResponse
     {
