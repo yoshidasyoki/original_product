@@ -6,8 +6,7 @@ use App\Models\ExchangeRate;
 use App\Models\InvestmentProduct;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
-
-use App\Services\Investment\PastSimulationCalculator;
+use Illuminate\Validation\ValidationException;
 
 /**
  * @phpstan-import-type MonthlyResult from PastSimulationCalculator
@@ -40,13 +39,14 @@ use App\Services\Investment\PastSimulationCalculator;
  *     simulationData: list<MonthlyResult>
  * }
  */
-class PastSimulationsService
+class PastSimulationService
 {
     public function __construct(
         private readonly PastSimulationCalculator $calculator
     ) {}
+
     /**
-     * @param SimulationForm $form
+     * @param  SimulationForm  $form
      * @return SimulationResult
      */
     public function simulate(InvestmentProduct $product, array $form): array
@@ -56,6 +56,13 @@ class PastSimulationsService
 
         // シミュレーションで用いる価格データを取得
         $pastPrices = $this->getPastPrices($searchCondition);
+
+        // リクエスト条件で価格データがな場合は422エラーとして扱う
+        if (empty($pastPrices)) {
+            throw ValidationException::withMessages([
+                'startMonth' => ['指定された期間の株価データが存在しません。'],
+            ]);
+        }
 
         // 扱う指数の通貨と積立通貨が異なる場合は為替換算を行う
         if ($searchCondition['requestCurrency'] !== $searchCondition['defaultCurrency']) {
@@ -95,11 +102,14 @@ class PastSimulationsService
      * @param  SimulationForm  $form
      * @return SearchCondition
      */
-    private function getSearchCondition(InvestmentProduct $product, array $form): array
-    {
-        // market_pricesテーブルに登録されている月初データを配列で取得
+    private function getSearchCondition(
+        InvestmentProduct $product,
+        array $form
+    ): array {
         $startDate = Carbon::createFromFormat('!Y-m', $form['startMonth'])->startOfMonth();
         $endDate = Carbon::createFromFormat('!Y-m', $form['endMonth'])->endOfMonth();
+
+        // 株価データの検索条件を作成
         $monthlyFirstDates = InvestmentProduct::query()
             ->join(
                 'market_prices',
@@ -107,22 +117,30 @@ class PastSimulationsService
                 '=',
                 'market_prices.investment_product_id'
             )
-            ->join(
-                'exchange_rates',
-                'market_prices.record_date',
-                '=',
-                'exchange_rates.record_date'
-            )
             ->where('investment_products.name', $product->name)
-            ->where('exchange_rates.base_currency', $product->currency)
-            ->whereBetween('market_prices.record_date', [$startDate, $endDate])
-            ->selectRaw('MIN(market_prices.record_date)')
-            ->groupByRaw(
-                'YEAR(market_prices.record_date),
-                MONTH(market_prices.record_date)'
+            ->whereBetween(
+                'market_prices.record_date',
+                [$startDate, $endDate]
             );
 
-        // ファンドの名前と通貨情報、月初データを返す
+        // 通貨が異なる場合のみ為替テーブルを結合
+        if ($product->currency !== $form['currency']) {
+            $monthlyFirstDates
+                ->join(
+                    'exchange_rates',
+                    'market_prices.record_date',
+                    '=',
+                    'exchange_rates.record_date'
+                )
+                ->where('exchange_rates.base_currency', $product->currency)
+                ->where('exchange_rates.quote_currency', $form['currency']);
+        }
+
+        // 各月の最初の取引日を取得
+        $monthlyFirstDates
+            ->selectRaw('MIN(market_prices.record_date)')
+            ->groupByRaw('YEAR(market_prices.record_date), MONTH(market_prices.record_date)');
+
         return [
             'name' => $product->name,
             'searchDates' => $monthlyFirstDates,

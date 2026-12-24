@@ -33,8 +33,8 @@ class PastSimulationCalculator
 {
     // ファンド・指数の通貨単位をリクエストの通貨に換算する
     /**
-     * @param PastPrices $pastPrices
-     * @param ExchangeRates $exchangeRates
+     * @param  PastPrices  $pastPrices
+     * @param  ExchangeRates  $exchangeRates
      * @return PastPrices
      */
     public function convertCurrency(array $pastPrices, array $exchangeRates): array
@@ -63,7 +63,7 @@ class PastSimulationCalculator
 
     // シミュレーションの演算処理
     /**
-     * @param PastPrices $pastPrices
+     * @param  PastPrices  $pastPrices
      * @return list<MonthlyResult>
      */
     public function calcSimulate(array $pastPrices, int $monthlyAmount): array
