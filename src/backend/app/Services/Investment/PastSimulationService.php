@@ -57,13 +57,6 @@ class PastSimulationService
         // シミュレーションで用いる価格データを取得
         $pastPrices = $this->getPastPrices($searchCondition);
 
-        // リクエスト条件で価格データがな場合は422エラーとして扱う
-        if (empty($pastPrices)) {
-            throw ValidationException::withMessages([
-                'startMonth' => ['指定された期間の株価データが存在しません。'],
-            ]);
-        }
-
         // 扱う指数の通貨と積立通貨が異なる場合は為替換算を行う
         if ($searchCondition['requestCurrency'] !== $searchCondition['defaultCurrency']) {
             $dates = array_column($pastPrices['body'], 'record_date');
@@ -171,6 +164,13 @@ class PastSimulationService
                 'record_date',
             ])
             ->toArray();
+
+        // 株価データが存在しない場合は422エラー
+        if (empty($simulationData)) {
+            throw ValidationException::withMessages([
+                'startMonth' => ['指定された期間の株価データが存在しません。'],
+            ]);
+        }
 
         return [
             'metaData' => [

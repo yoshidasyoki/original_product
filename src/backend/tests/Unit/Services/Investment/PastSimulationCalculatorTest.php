@@ -3,7 +3,6 @@
 namespace Tests\Unit\Services\Investment;
 
 use App\Services\Investment\PastSimulationCalculator;
-use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 class PastSimulationCalculatorTest extends TestCase
