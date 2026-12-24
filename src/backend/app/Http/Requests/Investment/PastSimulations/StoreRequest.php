@@ -4,6 +4,7 @@ namespace App\Http\Requests\Investment\PastSimulations;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreRequest extends FormRequest
 {
@@ -34,7 +35,11 @@ class StoreRequest extends FormRequest
                 'after_or_equal:startMonth',
             ],
             'monthlyAmount' => ['required', 'integer', 'min:1000'],
-            'currency' => ['required', 'string'],
+            'currency' => [
+                'required',
+                'string',
+                Rule::in(['JPY', 'USD']),
+            ],
         ];
     }
 }
