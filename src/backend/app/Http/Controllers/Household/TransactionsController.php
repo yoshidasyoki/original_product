@@ -18,7 +18,8 @@ class TransactionsController extends Controller
      */
     public function index(IndexRequest $request): JsonResponse
     {
-        $month = $request->query('month') ?? now()->format('Y-m');
+        $form = $request->validated();
+        $month = $form['month'] ?? now()->format('Y-m');
 
         // 指定した年月の月初と月末の日付を取得
         $date = Carbon::createFromFormat('!Y-m', $month);

@@ -53,31 +53,24 @@ const curriculums = [
 ];
 
 export default function LearningListPage() {
+  const { user } = useAuth();
+  return <CurriculumList key={user?.id ?? "guest"} />;
+}
+
+function CurriculumList() {
   const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
 
   const [learningProgress, setLearningProgress] = useState<
     Record<number, LearningStatus>
   >({});
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(isAuthenticated);
   const [error, setError] = useState("");
 
   // 学習進捗を取得
   useEffect(() => {
-    // 認証状態の確認中は処理しない
-    if (isAuthLoading) return;
-
-    setLearningProgress({});
-    setError("");
-
-    // 未ログイン時はAPIを実行しない
-    if (!isAuthenticated) {
-      setIsLoading(false);
-      return;
-    }
+    if (!isAuthenticated) return;
 
     async function fetchLearningProgress() {
-      setIsLoading(true);
-
       try {
         const response = await getLearningProgress();
         const progress = Object.fromEntries(
@@ -94,7 +87,7 @@ export default function LearningListPage() {
     }
 
     fetchLearningProgress();
-  }, [isAuthenticated, isAuthLoading]);
+  }, [isAuthenticated]);
 
   return (
     <main className="max-w-5xl mx-auto px-4 sm:px-8 pt-10 pb-20">

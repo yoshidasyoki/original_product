@@ -6,44 +6,24 @@ use App\Models\ExchangeRate;
 use App\Models\InvestmentProduct;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Validation\ValidationException;
 
 /**
+ * @phpstan-import-type MonthlyResult from PastSimulationCalculator
+ * @phpstan-import-type PastPrices from PastSimulationCalculator
+ * @phpstan-import-type ExchangeRates from PastSimulationCalculator
+ *
  * @phpstan-type SimulationForm array{
  *     startMonth: string,
  *     endMonth: string,
  *     monthlyAmount: int,
  *     currency: string
  * }
- * @phpstan-type MonthlyResult array{
- *     month: string,
- *     principal: int,
- *     assetValue: int
- * }
  * @phpstan-type SearchCondition array{
  *     name: string,
  *     searchDates: Builder<InvestmentProduct>,
  *     defaultCurrency: string,
  *     requestCurrency: string
- * }
- * @phpstan-type PastPrices array{
- *     metaData: array{
- *         name: string,
- *         currency: string
- *     },
- *     body: list<array{
- *         price: float,
- *         record_date: string
- *     }>
- * }
- * @phpstan-type ExchangeRates array{
- *     metaData: array{
- *         baseCurrency: string,
- *         quoteCurrency: string
- *     },
- *     body: array<string, array{
- *         record_date: string,
- *         rate: float
- *     }>
  * }
  * @phpstan-type SimulationResult array{
  *     name: string,
@@ -59,8 +39,12 @@ use Illuminate\Database\Eloquent\Builder;
  *     simulationData: list<MonthlyResult>
  * }
  */
-class PastSimulationsService
+class PastSimulationService
 {
+    public function __construct(
+        private readonly PastSimulationCalculator $calculator
+    ) {}
+
     /**
      * @param  SimulationForm  $form
      * @return SimulationResult
@@ -81,11 +65,11 @@ class PastSimulationsService
                 $searchCondition['defaultCurrency'],
                 $searchCondition['requestCurrency']
             );
-            $pastPrices = $this->convertRate($pastPrices, $exchangeRates);
+            $pastPrices = $this->calculator->convertCurrency($pastPrices, $exchangeRates);
         }
 
         // シミュレーション演算
-        $result = $this->calcSimulate($pastPrices, (int) $form['monthlyAmount']);
+        $result = $this->calculator->calcSimulate($pastPrices, (int) $form['monthlyAmount']);
 
         // 最終結果の集計
         $totalPrincipal = end($result)['principal'];
@@ -111,11 +95,14 @@ class PastSimulationsService
      * @param  SimulationForm  $form
      * @return SearchCondition
      */
-    private function getSearchCondition(InvestmentProduct $product, array $form): array
-    {
-        // market_pricesテーブルに登録されている月初データを配列で取得
+    private function getSearchCondition(
+        InvestmentProduct $product,
+        array $form
+    ): array {
         $startDate = Carbon::createFromFormat('!Y-m', $form['startMonth'])->startOfMonth();
         $endDate = Carbon::createFromFormat('!Y-m', $form['endMonth'])->endOfMonth();
+
+        // 株価データの検索条件を作成
         $monthlyFirstDates = InvestmentProduct::query()
             ->join(
                 'market_prices',
@@ -123,22 +110,30 @@ class PastSimulationsService
                 '=',
                 'market_prices.investment_product_id'
             )
-            ->join(
-                'exchange_rates',
-                'market_prices.record_date',
-                '=',
-                'exchange_rates.record_date'
-            )
             ->where('investment_products.name', $product->name)
-            ->where('exchange_rates.base_currency', $product->currency)
-            ->whereBetween('market_prices.record_date', [$startDate, $endDate])
-            ->selectRaw('MIN(market_prices.record_date)')
-            ->groupByRaw(
-                'YEAR(market_prices.record_date),
-                MONTH(market_prices.record_date)'
+            ->whereBetween(
+                'market_prices.record_date',
+                [$startDate, $endDate]
             );
 
-        // ファンドの名前と通貨情報、月初データを返す
+        // 通貨が異なる場合のみ為替テーブルを結合
+        if ($product->currency !== $form['currency']) {
+            $monthlyFirstDates
+                ->join(
+                    'exchange_rates',
+                    'market_prices.record_date',
+                    '=',
+                    'exchange_rates.record_date'
+                )
+                ->where('exchange_rates.base_currency', $product->currency)
+                ->where('exchange_rates.quote_currency', $form['currency']);
+        }
+
+        // 各月の最初の取引日を取得
+        $monthlyFirstDates
+            ->selectRaw('MIN(market_prices.record_date)')
+            ->groupByRaw('YEAR(market_prices.record_date), MONTH(market_prices.record_date)');
+
         return [
             'name' => $product->name,
             'searchDates' => $monthlyFirstDates,
@@ -169,6 +164,13 @@ class PastSimulationsService
                 'record_date',
             ])
             ->toArray();
+
+        // 株価データが存在しない場合は422エラー
+        if (empty($simulationData)) {
+            throw ValidationException::withMessages([
+                'startMonth' => ['指定された期間の株価データが存在しません。'],
+            ]);
+        }
 
         return [
             'metaData' => [
@@ -201,65 +203,5 @@ class PastSimulationsService
             ],
             'body' => [...$exchangeRates],
         ];
-    }
-
-    // ファンド・指数の通貨単位をリクエストの通貨に換算する
-    /**
-     * @param  PastPrices  $pastPrices
-     * @param  ExchangeRates  $exchangeRates
-     * @return PastPrices
-     */
-    private function convertRate(array $pastPrices, array $exchangeRates): array
-    {
-        $rateRecords = $exchangeRates['body'];  // 為替レートの配列データ
-        $pastPriceRecords = $pastPrices['body'];
-
-        $convertedPrices = [
-            'metaData' => [
-                'name' => $pastPrices['metaData']['name'],
-                'currency' => $exchangeRates['metaData']['quoteCurrency'],
-            ],
-            'body' => [],
-        ];
-        foreach ($pastPriceRecords as $pastPriceRecord) {
-            $rate = $rateRecords[$pastPriceRecord['record_date']]['rate'];
-            $convertedPrice = $pastPriceRecord['price'] * $rate;
-            $convertedPrices['body'][] = [
-                'price' => $convertedPrice,
-                'record_date' => $pastPriceRecord['record_date'],
-            ];
-        }
-
-        return $convertedPrices;
-    }
-
-    // シミュレーションの演算処理
-    /**
-     * @param  PastPrices  $pastPrices
-     * @return list<MonthlyResult>
-     */
-    private function calcSimulate(array $pastPrices, int $monthlyAmount): array
-    {
-        $result = [];
-
-        $pastPriceRecords = $pastPrices['body'];
-        $principal = 0;     // 総積立額を格納する変数
-        $totalUnits = 0;    // 保有する総口数を格納する変数
-        foreach ($pastPriceRecords as $pastPriceRecord) {
-            $purchasedUnits = $monthlyAmount / $pastPriceRecord['price'];   // 購入口数を計算
-
-            $principal += $monthlyAmount;
-            $totalUnits += $purchasedUnits;
-
-            $asset = $totalUnits * $pastPriceRecord['price'];   // 毎月の総資産額を計算
-
-            $result[] = [
-                'month' => $pastPriceRecord['record_date'],
-                'principal' => $principal,
-                'assetValue' => (int) $asset,
-            ];
-        }
-
-        return $result;
     }
 }

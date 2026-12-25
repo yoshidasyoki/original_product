@@ -6,7 +6,6 @@ import {
   Tooltip,
   Legend,
 } from "recharts";
-import type { PieLabelRenderProps } from "recharts";
 
 import type { CategorySummary } from "../../../types/household";
 import { CATEGORY_COLORS, DEFAULT_CATEGORY_COLOR } from "./colorParams";

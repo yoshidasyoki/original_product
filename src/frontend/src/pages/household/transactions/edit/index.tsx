@@ -52,7 +52,7 @@ function TransactionEditor({ id }: { id: number }) {
     }
 
     fetchTransaction();
-  }, [id]);
+  }, [id, navigate]);
 
   async function handleSubmit(form: TransactionFormType) {
     await updateTransaction(id, form);

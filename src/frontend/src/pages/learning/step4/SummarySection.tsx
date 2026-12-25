@@ -1,4 +1,4 @@
-import { SquareCheck, CircleCheck, ArrowRight } from "lucide-react";
+import { SquareCheck, CircleCheck } from "lucide-react";
 
 import Button from "../../../components/Button";
 import LearningCompleteButton from "../components/LearningCompleteButton";

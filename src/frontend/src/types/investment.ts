@@ -46,3 +46,12 @@ export type PastSimulationResponse = {
   conditions: PastSimulationConditions;
   summary: PastSimulationSummary;
 };
+
+// 投資ファンドデータ
+export type InvestmentProduct = {
+  id: number;
+  name: string;
+  currency: string;
+  startDate: string;
+  endDate: string;
+};

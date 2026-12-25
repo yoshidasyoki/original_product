@@ -2,8 +2,8 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 
-import { AuthProvider } from "./contexts/AuthContext";
-import { FlashMessageProvider } from "./contexts/FlashMessageContext";
+import { AuthProvider } from "./contexts/AuthProvider";
+import { FlashMessageProvider } from "./contexts/FlashMessageProvider";
 import FlashMessage from "./components/FlashMessage";
 import ScrollToTop from "./components/ScrollToTop";
 import App from "./App";
