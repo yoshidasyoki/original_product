@@ -1,19 +1,21 @@
 import { useState, useRef, useEffect } from "react";
 import type { SubmitEvent } from "react";
 
-import { simulatePastInvestment } from "../../../api/investment";
 import {
   PastSimulationForm as PastSimulationFormType,
   PastSimulationResponse,
 } from "../../../types/investment";
+import { getInvestmentProducts } from "../../../api/investment";
+import { simulatePastInvestment } from "../../../api/investment";
 import { ApiError } from "../../../api/ApiError";
 import PastSimulationForm from "./PastSimulationForm";
 import PastSimulationResult from "./PastSimulationResult";
 
-const PRODUCT_ID = 1; // S&P500(トータルリターン)のプロダクトID
+const PRODUCT_NAME = "sp500tr";
 
 export default function PastSimulationSection() {
   const resultRef = useRef<HTMLDivElement>(null);
+  const [productId, setProductId] = useState<number | null>(null);
   const [form, setForm] = useState({
     monthlyAmount: 30000,
     startYear: 2020,
@@ -29,6 +31,16 @@ export default function PastSimulationSection() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [errors, setErrors] = useState({});
+
+  // S&P500(トータルリターン)の登録idを取得
+  useEffect(() => {
+  async function fetchProduct() {
+    const products = await getInvestmentProducts(PRODUCT_NAME);
+    setProductId(products[0].id);
+  }
+
+  fetchProduct();
+}, []);
 
   // シミュレーション結果が表示されたらスクロール
   useEffect(() => {
@@ -53,7 +65,7 @@ export default function PastSimulationSection() {
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    if (isLoading) return;
+    if (isLoading || productId === null) return;
 
     setError("");
     setErrors({});
@@ -69,7 +81,7 @@ export default function PastSimulationSection() {
     setIsLoading(true);
 
     try {
-      const data = await simulatePastInvestment(PRODUCT_ID, {
+      const data = await simulatePastInvestment(productId, {
         startMonth: startDate,
         endMonth: endDate,
         monthlyAmount: form.monthlyAmount,
