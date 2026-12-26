@@ -174,7 +174,7 @@ Figmaを用いて実施。
 `base_currency`、`quote_currency`、`record_date`の複合キーとする
 
 ## 3. インフラ設計
-※ 文量が長いため、[インフラ設計](./infrastructur.md)へ記述
+※ 文量が長いため、[インフラ設計](./infrastructure.md)へ記述
 
 ## 4. API設計
 ※ 文量が長いため、[API仕様書](./api.md)へ記述
