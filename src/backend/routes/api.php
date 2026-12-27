@@ -56,8 +56,10 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::controller(LearningProgressController::class)->group(function () {
         Route::get('/me/learning-progress/curriculums', 'index');
         Route::put('/me/learning-progress/curriculums', 'updateAll');
-        Route::get('/me/learning-progress/curriculums/{id}', 'show');
-        Route::patch('/me/learning-progress/curriculums/{id}', 'updateOne');
+        Route::get('/me/learning-progress/curriculums/{id}', 'show')
+            ->whereNumber('id');
+        Route::patch('/me/learning-progress/curriculums/{id}', 'updateOne')
+            ->whereNumber('id');
     });
 });
 
