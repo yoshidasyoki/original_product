@@ -7,7 +7,7 @@ import CategorySelector from "./CategorySelector";
 
 import { ApiError } from "../../../api/ApiError";
 import { getCategories } from "../../../api/household";
-import {
+import type {
   TransactionForm as TransactionFormType,
   Category,
   TransactionType,
@@ -89,7 +89,6 @@ export default function TransactionForm({
   // 保存可能か判定
   const canSubmit =
     date !== "" &&
-    memo !== "" &&
     Number.isInteger(Number(amount)) &&
     Number(amount) > 0 &&
     isValidCategory &&

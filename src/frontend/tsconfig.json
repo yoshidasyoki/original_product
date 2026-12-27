@@ -10,6 +10,7 @@
     "checkJs": false,
     "noEmit": true,
     "isolatedModules": true,
+    "verbatimModuleSyntax": true,
     "skipLibCheck": true,
     "esModuleInterop": true,
     "types": ["vite/client"]

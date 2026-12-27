@@ -7,12 +7,15 @@ export type PastSimulationForm = {
   endMonth: number;
 };
 
+// 通貨単位の入力値を制限
+export type Currency = "JPY" | "USD";
+
 // APIリクエスト
 export type PastSimulationRequest = {
   monthlyAmount: number;
   startMonth: string;
   endMonth: string;
-  currency: string;
+  currency: Currency;
 };
 
 // シミュレーション条件
@@ -27,7 +30,7 @@ export type PastSimulationConditions = {
 // シミュレーション結果の集計
 export type PastSimulationSummary = {
   assetValue: number;
-  currency: string;
+  currency: Currency;
   principal: number;
   profit: number;
   returnRate: number;
@@ -35,7 +38,7 @@ export type PastSimulationSummary = {
 
 // 月ごとのシミュレーション結果
 export type PastSimulationMonthlyResult = {
-  date: string;
+  month: string;
   principal: number;
   assetValue: number;
 };
@@ -51,7 +54,7 @@ export type PastSimulationResponse = {
 export type InvestmentProduct = {
   id: number;
   name: string;
-  currency: string;
+  currency: Currency;
   startDate: string;
   endDate: string;
 };

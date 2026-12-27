@@ -1,4 +1,4 @@
-import { Category } from "../../../types/household";
+import type { Category } from "../../../types/household";
 import { CATEGORY_ICONS, DEFAULT_CATEGORY_ICON } from "./iconParams";
 
 type CategorySelectorProps = {

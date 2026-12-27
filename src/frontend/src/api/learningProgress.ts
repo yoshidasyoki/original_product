@@ -54,6 +54,5 @@ export async function updateLearningProgressById(
     status,
   });
 
-  console.log(response);
   return response.data;
 }

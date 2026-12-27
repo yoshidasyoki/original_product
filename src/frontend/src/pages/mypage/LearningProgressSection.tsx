@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Check, Minus } from "lucide-react";
 
-import { CurriculumProgressResponse } from "../../types/learningProgress";
+import type { CurriculumProgressResponse } from "../../types/learningProgress";
 import { getLearningProgress } from "../../api/learningProgress";
 import Button from "../../components/Button";
 

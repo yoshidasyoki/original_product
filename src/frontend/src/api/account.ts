@@ -1,5 +1,5 @@
 import request from "./fetchClient";
-import { User } from "../types/user";
+import type { User } from "../types/user";
 
 export async function getLoggedInUser(): Promise<{ data: User }> {
   return await request("/api/me");
