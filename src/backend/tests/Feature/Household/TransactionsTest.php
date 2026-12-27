@@ -273,7 +273,7 @@ class TransactionsTest extends DatabaseTestCase
             $form
         );
 
-        $response->assertForbidden();
+        $response->assertNotFound();
 
         $this->assertDatabaseHas('household_transactions', [
             'id' => $transaction->id,

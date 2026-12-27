@@ -97,8 +97,8 @@ class TransactionsController extends Controller
      */
     public function update(SaveRequest $request, HouseholdTransaction $transaction): JsonResponse
     {
-        $form = $request->validated();
         Gate::authorize('update', $transaction);
+        $form = $request->validated();
 
         $transaction->update([
             'household_category_id' => $form['categoryId'],
