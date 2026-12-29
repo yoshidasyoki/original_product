@@ -1,5 +1,5 @@
 import request from "./fetchClient";
-import type { RegisterResponse, User } from "../types/user";
+import type { RegisterResponse } from "../types/user";
 
 export async function register(
   name: string,
