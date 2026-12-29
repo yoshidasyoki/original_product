@@ -10,16 +10,13 @@ use App\Http\Resources\UserResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 
 class AccountsController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $user = $request->user();
-
         return response()->json([
-            'data' => new UserResource($user),
+            'data' => new UserResource($request->user()),
         ]);
     }
 
@@ -27,16 +24,6 @@ class AccountsController extends Controller
     {
         $form = $request->validated();
         $user = $request->user();
-
-        // 入力パスワードが異なる場合はエラーを返す
-        if (! Hash::check($form['password'], $user->password)) {
-            return response()->json([
-                'message' => 'The provided data is invalid.',
-                'errors' => [
-                    'password' => ['パスワードが一致しません。'],
-                ],
-            ], 422);
-        }
 
         $user->fill([
             'name' => $form['name'],
@@ -54,15 +41,6 @@ class AccountsController extends Controller
         $form = $request->validated();
         $user = $request->user();
 
-        if (! Hash::check($form['currentPassword'], $user->password)) {
-            return response()->json([
-                'message' => 'The provided data is invalid.',
-                'errors' => [
-                    'currentPassword' => ['現在のパスワードが一致しません。'],
-                ],
-            ], 422);
-        }
-
         $user->fill([
             'password' => $form['password'],
         ])->save();
@@ -74,19 +52,9 @@ class AccountsController extends Controller
 
     public function destroy(DestroyRequest $request): JsonResponse
     {
-        $form = $request->validated();
-        $user = $request->user();
+        $request->validated();
 
-        if (! Hash::check($form['password'], $user->password)) {
-            return response()->json([
-                'message' => 'The provided data is invalid.',
-                'errors' => [
-                    'password' => ['パスワードが一致しません。'],
-                ],
-            ], 422);
-        }
-
-        $user->delete();
+        $request->user()->delete();
 
         Auth::guard('web')->logout();
         $request->session()->invalidate();

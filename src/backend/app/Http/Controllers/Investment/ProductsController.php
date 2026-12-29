@@ -15,20 +15,10 @@ class ProductsController extends Controller
         $name = $validated['name'] ?? null;
 
         $products = InvestmentProduct::query()
-            ->join(
-                'market_prices',
-                'investment_products.id',
-                '=',
-                'market_prices.investment_product_id'
-            )
-            ->select(
-                'investment_products.id',
-                'name',
-                'currency'
-            )
-            ->selectRaw('MIN(market_prices.record_date) AS startDate')
-            ->selectRaw('MAX(market_prices.record_date) AS endDate')
-            ->groupBy('investment_products.id')
+            ->select('id', 'name', 'currency')
+            ->has('marketPrices')
+            ->withMin('marketPrices as startDate', 'record_date')
+            ->withMax('marketPrices as endDate', 'record_date')
             ->get();
 
         if ($name) {

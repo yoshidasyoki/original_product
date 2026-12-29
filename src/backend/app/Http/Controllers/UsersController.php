@@ -4,46 +4,17 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\User\CreateRequest;
 use App\Http\Resources\UserResource;
-use App\Models\Curriculum;
-use App\Models\User;
-use App\Models\UserLearningProgress;
+use App\Services\Users\RegisterUserService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\DB;
 
 class UsersController extends Controller
 {
+    public function __construct(public readonly RegisterUserService $service) {}
+
     public function store(CreateRequest $request): JsonResponse
     {
         $form = $request->validated();
-
-        $user = DB::transaction(function () use ($form) {
-            // ユーザ作成
-            $user = User::create([
-                'name' => $form['name'],
-                'email' => $form['email'],
-                'password' => $form['password'],
-            ]);
-
-            // 学習進捗の登録データを作成
-            $curriculums = Curriculum::all();
-            $progresses = [];
-            $now = now();
-
-            foreach ($curriculums as $curriculum) {
-                $progresses[] = [
-                    'user_id' => $user->id,
-                    'curriculum_id' => $curriculum->id,
-                    'status' => 'not_started',
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ];
-            }
-
-            // 学習進捗を一括登録
-            UserLearningProgress::insert($progresses);
-
-            return $user;
-        });
+        $user = $this->service->register($form);
 
         return response()->json([
             'message' => 'User created successfully',

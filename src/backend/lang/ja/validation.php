@@ -11,6 +11,7 @@ return [
     'unique' => 'この:attributeはすでに使用されています。',
     'confirmed' => ':attributeと確認用の入力が一致しません。',
     'same' => ':otherと:attributeの入力が一致しません。',
+    'current_password' => ':attributeが一致しません。',
     'exists' => '指定された:attributeが見つかりません。',
     'in' => ':attributeは指定できる値から選択してください。',
     'date' => ':attributeは正しい日付で指定してください。',

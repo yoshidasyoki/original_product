@@ -31,7 +31,7 @@ class UpdateInfoRequest extends FormRequest
                 Rule::unique('users', 'email')
                     ->ignore($this->user()->id),
             ],
-            'password' => ['required'],
+            'password' => ['required', 'current_password'],
         ];
     }
 }

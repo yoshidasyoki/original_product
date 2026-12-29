@@ -7,6 +7,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -28,5 +29,21 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * @return HasMany<HouseholdTransaction, $this>
+     */
+    public function householdTransactions(): HasMany
+    {
+        return $this->hasMany(HouseholdTransaction::class);
+    }
+
+    /**
+     * @return HasMany<UserLearningProgress, $this>
+     */
+    public function learningProgress(): HasMany
+    {
+        return $this->hasMany(UserLearningProgress::class);
     }
 }

@@ -4,8 +4,9 @@ namespace App\Services\Investment;
 
 use App\Models\ExchangeRate;
 use App\Models\InvestmentProduct;
+use App\Models\MarketPrice;
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -21,7 +22,7 @@ use Illuminate\Validation\ValidationException;
  * }
  * @phpstan-type SearchCondition array{
  *     name: string,
- *     searchDates: Builder<InvestmentProduct>,
+ *     searchDates: HasMany<MarketPrice, InvestmentProduct>,
  *     defaultCurrency: string,
  *     requestCurrency: string
  * }
