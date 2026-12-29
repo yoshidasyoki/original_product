@@ -60,11 +60,11 @@ jobs:
           cp .env.example .env
           php artisan key:generate
 
-      - name: Check coding style
+      - name: Check coding style（Pint）
         run: vendor/bin/pint --test
 
-      - name: Static analysis
+      - name: Static analysis（PHPStan / Larastan）
         run: vendor/bin/phpstan analyse --no-progress
 
-      - name: Run tests
+      - name: Run tests（PHPUnit）
         run: php artisan test
