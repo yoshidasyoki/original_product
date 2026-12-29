@@ -3,19 +3,20 @@ import type { SubmitEvent } from "react";
 
 import type {
   PastSimulationForm as PastSimulationFormType,
+  InvestmentProduct,
   PastSimulationResponse,
-} from "../../../types/investment";
-import { getInvestmentProducts } from "../../../api/investment";
-import { simulatePastInvestment } from "../../../api/investment";
-import { ApiError } from "../../../api/ApiError";
+} from "../../../../types/investment";
+import { getInvestmentProducts } from "../../../../api/investment";
+import { simulatePastInvestment } from "../../../../api/investment";
+import { ApiError } from "../../../../api/ApiError";
+import { fitPeriod } from "./investmentProduct";
 import PastSimulationForm from "./PastSimulationForm";
 import PastSimulationResult from "./PastSimulationResult";
 
-const PRODUCT_NAME = "sp500tr";
-
 export default function PastSimulationSection() {
   const resultRef = useRef<HTMLDivElement>(null);
-  const [productId, setProductId] = useState<number | null>(null);
+  const [products, setProducts] = useState<InvestmentProduct[]>([]);
+  const [product, setProduct] = useState<InvestmentProduct | null>(null);
   const [form, setForm] = useState({
     monthlyAmount: 30000,
     startYear: 2020,
@@ -32,14 +33,33 @@ export default function PastSimulationSection() {
   const [error, setError] = useState("");
   const [errors, setErrors] = useState<Record<string, string[]>>({});
 
-  // S&P500(トータルリターン)の登録idを取得
+  // ファンド一覧の取得
   useEffect(() => {
-    async function fetchProduct() {
-      const products = await getInvestmentProducts(PRODUCT_NAME);
-      setProductId(products[0].id);
+    let active = true;
+    async function fetchProducts() {
+      try {
+        const items = await getInvestmentProducts();
+        if (!active) return;
+        const initial =
+          items.find((item) => item.name === "sp500tr") ?? items[0];
+        if (!initial) {
+          setError("シミュレーション可能な投資ファンドがありません。");
+          return;
+        }
+        setProducts(items);
+        setProduct(initial);
+        setForm((prev) => fitPeriod(prev, initial));
+      } catch (error) {
+        if (!active) return;
+        console.error(error);
+        setError("投資ファンドの情報を取得できませんでした。");
+      }
     }
 
-    fetchProduct();
+    fetchProducts();
+    return () => {
+      active = false;
+    };
   }, []);
 
   // シミュレーション結果が表示されたらスクロール
@@ -52,20 +72,26 @@ export default function PastSimulationSection() {
     });
   }, [result]);
 
+  // ファンドの変更
+  function handleProductChange(next: InvestmentProduct) {
+    setProduct(next);
+    setForm((prev) => fitPeriod(prev, next));
+    setResult(null);
+    setError("");
+    setErrors({});
+  }
+
   // 入力値の変更を反映
   function handleChange(name: keyof PastSimulationFormType, value: number) {
-    setForm((prev) => {
-      const newForm = { ...prev };
-      newForm[name] = value;
-      return newForm;
-    });
+    if (!product) return;
+    setForm((prev) => fitPeriod({ ...prev, [name]: value }, product));
   }
 
   // シミュレーションの実行
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    if (isLoading || productId === null) return;
+    if (isLoading || !product) return;
 
     setError("");
     setErrors({});
@@ -81,7 +107,7 @@ export default function PastSimulationSection() {
     setIsLoading(true);
 
     try {
-      const data = await simulatePastInvestment(productId, {
+      const data = await simulatePastInvestment(product.id, {
         startMonth: startDate,
         endMonth: endDate,
         monthlyAmount: form.monthlyAmount,
@@ -122,7 +148,7 @@ export default function PastSimulationSection() {
         順調に資産が増えていくとは限りません。
         景気の悪化や金融危機などによって、 資産が大きく減少することもあります。
         <br />
-        ここでは、過去の株価データ（S&P500）を用いて、
+        ここでは、選択した投資ファンドの過去の価格データを用いて、
         特定の期間に積立投資を続けていた場合の
         資産の推移をシミュレーションします。
         <br />
@@ -134,13 +160,24 @@ export default function PastSimulationSection() {
         ※ 過去の運用実績は将来の運用成果を保証するものではありません。
       </p>
 
-      <PastSimulationForm
-        form={form}
-        onChange={handleChange}
-        onSubmit={handleSubmit}
-        isLoading={isLoading}
-        errors={errors}
-      />
+      {product ? (
+        <PastSimulationForm
+          products={products}
+          product={product}
+          form={form}
+          isLoading={isLoading}
+          errors={errors}
+          onProductChange={handleProductChange}
+          onChange={handleChange}
+          onSubmit={handleSubmit}
+        />
+      ) : (
+        !error && (
+          <p role="status" className="text-sm text-gray-500">
+            投資ファンドを読み込んでいます…
+          </p>
+        )
+      )}
 
       {error && (
         <p role="alert" className="text-sm text-red-600 text-center">

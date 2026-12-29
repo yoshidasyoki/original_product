@@ -10,7 +10,7 @@ import {
   Legend,
 } from "recharts";
 
-import type { PastSimulationMonthlyResult } from "../../../types/investment";
+import type { PastSimulationMonthlyResult } from "../../../../types/investment";
 
 export default function AssetChart({
   data,
