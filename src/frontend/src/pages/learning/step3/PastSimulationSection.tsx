@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import type { SubmitEvent } from "react";
 
-import {
+import type {
   PastSimulationForm as PastSimulationFormType,
   PastSimulationResponse,
 } from "../../../types/investment";
@@ -30,17 +30,17 @@ export default function PastSimulationSection() {
 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
-  const [errors, setErrors] = useState({});
+  const [errors, setErrors] = useState<Record<string, string[]>>({});
 
   // S&P500(トータルリターン)の登録idを取得
   useEffect(() => {
-  async function fetchProduct() {
-    const products = await getInvestmentProducts(PRODUCT_NAME);
-    setProductId(products[0].id);
-  }
+    async function fetchProduct() {
+      const products = await getInvestmentProducts(PRODUCT_NAME);
+      setProductId(products[0].id);
+    }
 
-  fetchProduct();
-}, []);
+    fetchProduct();
+  }, []);
 
   // シミュレーション結果が表示されたらスクロール
   useEffect(() => {
@@ -92,7 +92,13 @@ export default function PastSimulationSection() {
       setExecutedForm({ ...form });
     } catch (error) {
       console.error(error);
-      if (error instanceof ApiError && error.response.status === 429) {
+      if (
+        error instanceof ApiError &&
+        error.response.status === 422 &&
+        error.response.errors
+      ) {
+        setErrors(error.response.errors);
+      } else if (error instanceof ApiError && error.response.status === 429) {
         setError("上限回数に達しました。時間をおいてから再度お試しください。");
       } else {
         setError("シミュレーションに失敗しました。");

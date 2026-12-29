@@ -1,4 +1,4 @@
-import { TransactionType } from "../../../types/household";
+import type { TransactionType } from "../../../types/household";
 
 const types: { value: TransactionType; label: string }[] = [
   { value: "expense", label: "支出" },

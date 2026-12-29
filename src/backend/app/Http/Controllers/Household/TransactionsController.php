@@ -5,14 +5,20 @@ namespace App\Http\Controllers\Household;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Household\Transactions\IndexRequest;
 use App\Http\Requests\Household\Transactions\SaveRequest;
+use App\Http\Resources\Household\MonthlySummaryResource;
 use App\Http\Resources\Household\TransactionResource;
 use App\Models\HouseholdTransaction;
+use App\Services\Household\MonthlySummaryCalculator;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
 
 class TransactionsController extends Controller
 {
+    public function __construct(
+        private readonly MonthlySummaryCalculator $calculator,
+    ) {}
+
     /**
      * Display a listing of the resource.
      */
@@ -26,22 +32,15 @@ class TransactionsController extends Controller
         $startDate = $date->copy()->startOfMonth()->toDateString();
         $endDate = $date->copy()->endOfMonth()->toDateString();
 
-        $transactions = HouseholdTransaction::query()
+        $transactions = $request->user()
+            ->householdTransactions()
             ->with('householdCategory')
-            ->where('user_id', $request->user()->id)
             ->whereBetween('record_date', [$startDate, $endDate])
             ->orderBy('record_date', 'desc')
             ->get();
 
-        $income = $transactions
-            ->where('householdCategory.type', 'income')
-            ->sum('amount');
-
-        $expense = $transactions
-            ->where('householdCategory.type', 'expense')
-            ->sum('amount');
-
-        $balance = $income - $expense;
+        // 収入、支出、収支の計算
+        $summary = $this->calculator->calculate($transactions);
 
         return response()->json([
             'data' => [
@@ -49,11 +48,7 @@ class TransactionsController extends Controller
                     'year' => $date->year,
                     'month' => $date->month,
                 ],
-                'summary' => [
-                    'income' => $income,
-                    'expense' => $expense,
-                    'balance' => $balance,
-                ],
+                'summary' => new MonthlySummaryResource($summary),
                 'transactions' => TransactionResource::collection($transactions),
             ],
         ]);
@@ -66,13 +61,14 @@ class TransactionsController extends Controller
     {
         $form = $request->validated();
 
-        $transaction = HouseholdTransaction::create([
-            'user_id' => $request->user()->id,
-            'household_category_id' => $form['categoryId'],
-            'record_date' => $form['date'],
-            'memo' => $form['memo'],
-            'amount' => $form['amount'],
-        ]);
+        $transaction = $request->user()
+            ->householdTransactions()
+            ->create([
+                'household_category_id' => $form['categoryId'],
+                'record_date' => $form['date'],
+                'memo' => $form['memo'],
+                'amount' => $form['amount'],
+            ]);
 
         return response()->json([
             'message' => 'Household entry created successfully.',
@@ -97,8 +93,8 @@ class TransactionsController extends Controller
      */
     public function update(SaveRequest $request, HouseholdTransaction $transaction): JsonResponse
     {
-        $form = $request->validated();
         Gate::authorize('update', $transaction);
+        $form = $request->validated();
 
         $transaction->update([
             'household_category_id' => $form['categoryId'],

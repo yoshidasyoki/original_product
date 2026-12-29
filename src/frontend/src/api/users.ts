@@ -1,12 +1,12 @@
 import request from "./fetchClient";
-import { User } from "../types/user";
+import type { RegisterResponse, User } from "../types/user";
 
 export async function register(
   name: string,
   email: string,
   password: string,
   passwordConfirmation: string,
-): Promise<User> {
+): Promise<RegisterResponse> {
   return await request("/api/users", "POST", {
     name,
     email,

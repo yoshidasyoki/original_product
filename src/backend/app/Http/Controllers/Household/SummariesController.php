@@ -4,12 +4,18 @@ namespace App\Http\Controllers\Household;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Household\Summaries\IndexRequest;
-use App\Models\HouseholdTransaction;
+use App\Http\Resources\Household\CategorySummaryResource;
+use App\Http\Resources\Household\MonthlySummaryResource;
+use App\Services\Household\MonthlySummaryCalculator;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 
 class SummariesController extends Controller
 {
+    public function __construct(
+        private readonly MonthlySummaryCalculator $calculator,
+    ) {}
+
     public function index(IndexRequest $request): JsonResponse
     {
         $form = $request->validated();
@@ -23,41 +29,27 @@ class SummariesController extends Controller
         $endDate = $date->copy()->endOfMonth()->toDateString();
 
         // 家計簿のカテゴリごとの集計を取得
-        $summaries = HouseholdTransaction::query()
+        $transactionsByCategory = $request->user()
+            ->householdTransactions()
             ->with('householdCategory')
-            ->where('user_id', $request->user()->id)
             ->whereBetween('record_date', [$startDate, $endDate])
             ->groupBy('household_category_id')
             ->selectRaw('household_category_id, SUM(amount) as total_amount')
             ->orderBy('total_amount', 'desc')
             ->get();
 
-        // 取得結果を整形
-        $result = $summaries->map(function ($summary) {
-            return [
-                'categoryId' => $summary->household_category_id,
-                'categoryName' => $summary->householdCategory->name,
-                'icon' => $summary->householdCategory->icon,
-                'type' => $summary->householdCategory->type,
-                'totalAmount' => (int) $summary->getAttribute('total_amount'),
-            ];
-        });
-
-        // typeが指定されている場合は、指定されたtypeのデータのみを返す
-        if ($type) {
-            $result = $result->where('type', $type)->values();
-        }
-
         // 収入、支出、収支の計算
-        $income = $summaries
-            ->where('householdCategory.type', 'income')
-            ->sum('total_amount');
+        $summary = $this->calculator->calculate(
+            $transactionsByCategory,
+            'total_amount',
+        );
 
-        $expense = $summaries
-            ->where('householdCategory.type', 'expense')
-            ->sum('total_amount');
-
-        $balance = $income - $expense;
+        // 収支区分で絞り込み
+        if ($type) {
+            $transactionsByCategory = $transactionsByCategory
+                ->where('householdCategory.type', $type)
+                ->values();
+        }
 
         return response()->json([
             'data' => [
@@ -65,12 +57,8 @@ class SummariesController extends Controller
                     'year' => $date->year,
                     'month' => $date->month,
                 ],
-                'summary' => [
-                    'income' => $income,
-                    'expense' => $expense,
-                    'balance' => $balance,
-                ],
-                'categorySummaries' => $result,
+                'summary' => new MonthlySummaryResource($summary),
+                'categorySummaries' => CategorySummaryResource::collection($transactionsByCategory),
             ],
         ]);
     }

@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\HouseholdTransaction;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 
 class HouseholdTransactionPolicy
 {
@@ -18,9 +19,11 @@ class HouseholdTransactionPolicy
     /**
      * Determine whether the user can view the model.
      */
-    public function view(User $user, HouseholdTransaction $householdTransaction): bool
+    public function view(User $user, HouseholdTransaction $householdTransaction): Response
     {
-        return $user->id === $householdTransaction->user_id;
+        return ($user->id === $householdTransaction->user_id)
+            ? Response::allow()
+            : Response::denyAsNotFound();
     }
 
     /**
@@ -34,17 +37,21 @@ class HouseholdTransactionPolicy
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user, HouseholdTransaction $householdTransaction): bool
+    public function update(User $user, HouseholdTransaction $householdTransaction): Response
     {
-        return $user->id === $householdTransaction->user_id;
+        return ($user->id === $householdTransaction->user_id)
+            ? Response::allow()
+            : Response::denyAsNotFound();
     }
 
     /**
      * Determine whether the user can delete the model.
      */
-    public function delete(User $user, HouseholdTransaction $householdTransaction): bool
+    public function delete(User $user, HouseholdTransaction $householdTransaction): Response
     {
-        return $user->id === $householdTransaction->user_id;
+        return ($user->id === $householdTransaction->user_id)
+            ? Response::allow()
+            : Response::denyAsNotFound();
     }
 
     /**

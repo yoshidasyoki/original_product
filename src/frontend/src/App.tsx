@@ -6,7 +6,7 @@ import GuestRoute from "./routes/GuestRoute";
 
 import HomePage from "./pages/home";
 import LoginPage from "./pages/login";
-import UserCratePage from "./pages/users/create";
+import UserCreatePage from "./pages/users/create";
 
 import MyPage from "./pages/mypage";
 import AccountEditPage from "./pages/mypage/account";
@@ -57,7 +57,7 @@ export default function App() {
       {/* 未ログイン状態でのみアクセス可能 */}
       <Route element={<GuestRoute />}>
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/users/create" element={<UserCratePage />} />
+        <Route path="/users/create" element={<UserCreatePage />} />
       </Route>
     </Routes>
   );

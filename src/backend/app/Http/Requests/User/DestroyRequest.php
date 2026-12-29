@@ -23,7 +23,7 @@ class DestroyRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'password' => 'required',
+            'password' => ['required', 'current_password'],
         ];
     }
 }

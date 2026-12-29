@@ -6,18 +6,16 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\LearningProgress\UpdateAllRequest;
 use App\Http\Requests\LearningProgress\UpdateOneRequest;
 use App\Http\Resources\Me\LearningProgressResource;
-use App\Models\UserLearningProgress;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class LearningProgressController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $result = UserLearningProgress::query()
+        $result = $request->user()
+            ->learningProgress()
             ->with('curriculum')
-            ->where('user_id', $request->user()->id)
             ->get();
 
         return response()->json([
@@ -28,25 +26,31 @@ class LearningProgressController extends Controller
     public function updateAll(UpdateAllRequest $request): JsonResponse
     {
         $form = $request->validated();
-        $userId = $request->user()->id;
         $curriculumIds = array_column($form['curriculums'], 'id');
 
-        // 学習状況の更新処理
-        DB::transaction(function () use ($form, $userId) {
-            foreach ($form['curriculums'] as $curriculum) {
-                UserLearningProgress::query()
-                    ->where('user_id', $userId)
-                    ->where('curriculum_id', $curriculum['id'])
-                    ->update([
-                        'status' => $curriculum['status'],
-                    ]);
-            }
-        });
+        // 一括更新用にデータを組み立て
+        $progress = [];
+        foreach ($form['curriculums'] as $curriculum) {
+            $progress[] = [
+                'user_id' => $request->user()->id,
+                'curriculum_id' => $curriculum['id'],
+                'status' => $curriculum['status'],
+            ];
+        }
+
+        // 学習状況を一括更新
+        $request->user()
+            ->learningProgress()
+            ->upsert(
+                $progress,
+                ['user_id', 'curriculum_id'],
+                ['status']
+            );
 
         // 更新後の学習状況を取得
-        $result = UserLearningProgress::query()
+        $result = $request->user()
+            ->learningProgress()
             ->with('curriculum')
-            ->where('user_id', $userId)
             ->whereIn('curriculum_id', $curriculumIds)
             ->get();
 
@@ -59,12 +63,10 @@ class LearningProgressController extends Controller
     public function updateOne(UpdateOneRequest $request, int $id): JsonResponse
     {
         $form = $request->validated();
-        $userId = $request->user()->id;
 
         // 更新対象を取得
-        $target = UserLearningProgress::query()
-            ->with('curriculum')
-            ->where('user_id', $userId)
+        $target = $request->user()
+            ->learningProgress()
             ->where('curriculum_id', $id)
             ->firstOrFail();
 
@@ -81,9 +83,8 @@ class LearningProgressController extends Controller
 
     public function show(Request $request, int $id): JsonResponse
     {
-        $userId = $request->user()->id;
-        $target = UserLearningProgress::query()
-            ->where('user_id', $userId)
+        $target = $request->user()
+            ->learningProgress()
             ->where('curriculum_id', $id)
             ->firstOrFail();
 

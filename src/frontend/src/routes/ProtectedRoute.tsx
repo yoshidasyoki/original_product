@@ -1,4 +1,4 @@
-import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { createPath, Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 
 export default function ProtectedRoute() {
@@ -15,7 +15,7 @@ export default function ProtectedRoute() {
       return <Navigate to="/" />;
     }
 
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    return <Navigate to="/login" state={{ from: createPath(location) }} replace />;
   }
 
   return <Outlet />;

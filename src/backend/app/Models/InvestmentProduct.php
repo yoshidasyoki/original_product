@@ -12,7 +12,7 @@ class InvestmentProduct extends Model
     /**
      * @return HasMany<MarketPrice, $this>
      */
-    public function marketPrice(): HasMany
+    public function marketPrices(): HasMany
     {
         return $this->hasMany(MarketPrice::class);
     }

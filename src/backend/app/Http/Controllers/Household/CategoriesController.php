@@ -16,14 +16,16 @@ class CategoriesController extends Controller
 
         if (isset($type)) {
             $categories = HouseholdCategory::query()
+                ->select(['id', 'name', 'icon'])
                 ->where('type', $type)
                 ->orderBy('id')
-                ->get(['id', 'name', 'icon']);
+                ->get();
         } else {
             $type = 'all';
             $categories = HouseholdCategory::query()
+                ->select(['id', 'name', 'icon'])
                 ->orderBy('id')
-                ->get(['id', 'name', 'icon']);
+                ->get();
         }
 
         return response()->json([

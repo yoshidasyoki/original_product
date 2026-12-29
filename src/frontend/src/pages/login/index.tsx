@@ -3,7 +3,7 @@ import type { SubmitEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 
-import { useAuth } from "../../contexts/AuthContext.js";
+import { useAuth } from "../../contexts/AuthContext";
 import { useFlashMessage } from "../../contexts/FlashMessageContext";
 import { ApiError } from "../../api/ApiError";
 import Button from "../../components/Button";

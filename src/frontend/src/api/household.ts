@@ -13,7 +13,7 @@ import type {
 export async function getTransactions(
   month: string,
 ): Promise<TransactionsResponse> {
-  const response = await request<Promise<{ data: TransactionsResponse }>>(
+  const response = await request<{ data: TransactionsResponse }>(
     `/api/household/transactions?month=${month}`,
     "GET",
   );
@@ -25,7 +25,7 @@ export async function getTransactions(
 export async function getCategorySummaries(
   month: string,
 ): Promise<CategorySummary[]> {
-  const response = await request<Promise<{ data: CategorySummaryResponse }>>(
+  const response = await request<{ data: CategorySummaryResponse }>(
     `/api/household/summaries?month=${month}&type=expense`,
     "GET",
   );
@@ -54,7 +54,7 @@ export async function getCategories(
 
 // 収支データを登録
 export async function createTransaction(form: TransactionForm): Promise<void> {
-  await request<Promise<{ message: string; data: Transaction }>>(
+  await request<{ message: string; data: Transaction }>(
     "/api/household/transactions",
     "POST",
     form,
@@ -63,7 +63,7 @@ export async function createTransaction(form: TransactionForm): Promise<void> {
 
 // 編集対象の収支データを取得
 export async function getTransactionById(id: number): Promise<Transaction> {
-  const response = await request<Promise<{ data: Transaction }>>(
+  const response = await request<{ data: Transaction }>(
     `/api/household/transactions/${id}`,
     "GET",
   );
@@ -76,7 +76,7 @@ export async function updateTransaction(
   id: number,
   form: TransactionForm,
 ): Promise<void> {
-  await request<Promise<{ message: string; data: Transaction }>>(
+  await request<{ message: string; data: Transaction }>(
     `/api/household/transactions/${id}`,
     "PATCH",
     form,

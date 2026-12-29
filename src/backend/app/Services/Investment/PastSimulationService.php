@@ -4,8 +4,9 @@ namespace App\Services\Investment;
 
 use App\Models\ExchangeRate;
 use App\Models\InvestmentProduct;
+use App\Models\MarketPrice;
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -21,7 +22,7 @@ use Illuminate\Validation\ValidationException;
  * }
  * @phpstan-type SearchCondition array{
  *     name: string,
- *     searchDates: Builder<InvestmentProduct>,
+ *     searchDates: HasMany<MarketPrice, InvestmentProduct>,
  *     defaultCurrency: string,
  *     requestCurrency: string
  * }
@@ -55,7 +56,7 @@ class PastSimulationService
         $searchCondition = $this->getSearchCondition($product, $form);
 
         // シミュレーションで用いる価格データを取得
-        $pastPrices = $this->getPastPrices($searchCondition);
+        $pastPrices = $this->getPastPrices($product, $searchCondition);
 
         // 扱う指数の通貨と積立通貨が異なる場合は為替換算を行う
         if ($searchCondition['requestCurrency'] !== $searchCondition['defaultCurrency']) {
@@ -103,14 +104,7 @@ class PastSimulationService
         $endDate = Carbon::createFromFormat('!Y-m', $form['endMonth'])->endOfMonth();
 
         // 株価データの検索条件を作成
-        $monthlyFirstDates = InvestmentProduct::query()
-            ->join(
-                'market_prices',
-                'investment_products.id',
-                '=',
-                'market_prices.investment_product_id'
-            )
-            ->where('investment_products.name', $product->name)
+        $monthlyFirstDates = $product->marketPrices()
             ->whereBetween(
                 'market_prices.record_date',
                 [$startDate, $endDate]
@@ -147,22 +141,14 @@ class PastSimulationService
      * @param  SearchCondition  $searchCondition
      * @return PastPrices
      */
-    private function getPastPrices(array $searchCondition): array
-    {
-        $simulationData = InvestmentProduct::query()
-            ->join(
-                'market_prices',
-                'investment_products.id',
-                '=',
-                'market_prices.investment_product_id'
-            )
-            ->where('investment_products.name', $searchCondition['name'])
+    private function getPastPrices(
+        InvestmentProduct $product,
+        array $searchCondition
+    ): array {
+        $simulationData = $product->marketPrices()
             ->whereIn('market_prices.record_date', $searchCondition['searchDates'])
             ->orderBy('market_prices.record_date')
-            ->get([
-                'price',
-                'record_date',
-            ])
+            ->get(['price', 'record_date'])
             ->toArray();
 
         // 株価データが存在しない場合は422エラー

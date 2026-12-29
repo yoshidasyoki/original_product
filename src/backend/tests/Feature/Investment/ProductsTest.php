@@ -37,7 +37,7 @@ class ProductsTest extends DatabaseTestCase
                 'investment_product_id' => $nasdaq->id,
                 'record_date' => '2010-01-01',
                 'price' => 2000,
-            ]
+            ],
         ]);
     }
 
