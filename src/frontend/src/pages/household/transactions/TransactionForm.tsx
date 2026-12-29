@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import type { SubmitEvent } from "react";
+import type { ChangeEvent, SubmitEvent } from "react";
 
 import Button from "../../../components/Button";
 import TransactionTypeTabs from "./TransactionTypeTabs";
@@ -20,6 +20,36 @@ type TransactionFormProps = {
   onSubmit: (form: TransactionFormType) => Promise<void>;
   submitLabel?: string;
 };
+
+// 表示するときだけカンマを付ける
+function formatAmount(amount: number) {
+  if (amount === 0) return "";
+  return amount.toLocaleString("ja-JP");
+}
+
+// 途中の桁を編集したときに、カーソルが末尾に飛ばないようにする
+function updateAmountInput(input: HTMLInputElement, amount: number) {
+  const cursor = input.selectionStart ?? input.value.length;
+  const textAfterCursor = input.value.slice(cursor);
+  let digitsAfterCursor = textAfterCursor.replaceAll(",", "").length;
+
+  input.value = formatAmount(amount);
+
+  // カンマを数えず、右から同じ桁数だけ戻る
+  let position = input.value.length;
+  while (digitsAfterCursor > 0 && position > 0) {
+    position--;
+    if (input.value[position] !== ",") {
+      digitsAfterCursor--;
+    }
+  }
+
+  // カンマを削除したときは、その左側にカーソルを置く
+  if (input.value[position - 1] === ",") {
+    position--;
+  }
+  input.setSelectionRange(position, position);
+}
 
 export default function TransactionForm({
   initialValues,
@@ -81,6 +111,20 @@ export default function TransactionForm({
     setErrors({});
   }
 
+  function handleAmountChange(e: ChangeEvent<HTMLInputElement>) {
+    const input = e.currentTarget;
+
+    const text = input.value.replaceAll(",", "");
+
+    // 空欄は初期値の0に戻す
+    const nextAmount = text === "" ? 0 : Number(text);
+    if (!Number.isSafeInteger(nextAmount)) return;
+
+    updateAmountInput(input, nextAmount);
+    setAmount(nextAmount);
+    clearFieldError("amount");
+  }
+
   // 選択中のカテゴリが有効か確認
   const isValidCategory = categories.some(
     (category) => category.id === categoryId,
@@ -89,8 +133,8 @@ export default function TransactionForm({
   // 保存可能か判定
   const canSubmit =
     date !== "" &&
-    Number.isInteger(Number(amount)) &&
-    Number(amount) > 0 &&
+    Number.isInteger(amount) &&
+    amount > 0 &&
     isValidCategory &&
     !isCategoryLoading &&
     !categoryError &&
@@ -111,7 +155,7 @@ export default function TransactionForm({
         date: date,
         type,
         memo,
-        amount: Number(amount),
+        amount,
         categoryId: categoryId,
       });
       showFlashMessage("success", "保存しました");
@@ -208,14 +252,10 @@ export default function TransactionForm({
               <div className="w-full min-w-0 sm:w-60">
                 <Input
                   id="amount"
-                  type="number"
-                  min="1"
-                  step="1"
-                  value={amount === 0 ? "" : amount}
-                  onChange={(e) => {
-                    setAmount(Number(e.target.value));
-                    clearFieldError("amount");
-                  }}
+                  type="text"
+                  inputMode="numeric"
+                  value={formatAmount(amount)}
+                  onChange={handleAmountChange}
                   error={errors.amount?.[0]}
                   placeholder="0"
                   required
