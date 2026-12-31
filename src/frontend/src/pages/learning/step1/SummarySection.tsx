@@ -1,11 +1,14 @@
 import { BookOpen, ArrowRight } from "lucide-react";
 
+import { useAuth } from "../../../contexts/AuthContext";
 import Button from "../../../components/Button";
 import LearningCompleteButton from "../components/LearningCompleteButton";
 
 const CURRICULUM_ID = 1;
 
 export default function SummarySection() {
+  const { isAuthenticated } = useAuth();
+
   return (
     <section className="pt-10 md:pt-12 pb-6">
       <div className="w-fit max-w-full mx-auto text-left">
@@ -25,10 +28,7 @@ export default function SummarySection() {
         {/* おすすめサイト */}
         <div className="mt-8">
           <h3 className="flex items-center gap-3 font-bold mb-3">
-            <BookOpen
-              size={22}
-              className="text-theme-700 shrink-0"
-            />
+            <BookOpen size={22} className="text-theme-700 shrink-0" />
 
             <span className="text-sm md:text-base">
               もっと詳しく知りたい方へおすすめサイト
@@ -64,7 +64,7 @@ export default function SummarySection() {
             </Button>
 
             <Button to="/learning/step2" className="px-3 py-3 text-sm">
-              次へ進む
+              {isAuthenticated ? "次へ進む" : "ログインして次へ進む"}
               <ArrowRight size={18} />
             </Button>
           </div>

@@ -1,6 +1,6 @@
 import IntroductionSection from "./IntroductionSection";
 import FutureSimulationSection from "./FutureSimulationSection";
-import PastSimulationSection from "./PastSimulationSection";
+import PastSimulationSection from "./pastSimulation/PastSimulationSection";
 import SummarySection from "./SummarySection";
 
 export default function Step3Page() {

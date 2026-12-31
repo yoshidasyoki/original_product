@@ -105,7 +105,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         id="sidebar"
         className={`
           fixed top-0 bottom-0 left-0 z-50
-          w-[65vw] sm:w-100 max-w-full
+          w-[75vw] sm:w-100 max-w-full
           bg-white text-gray-700
           overflow-y-auto px-5 sm:px-8 py-6
           transition-transform duration-300 ease-in-out
@@ -164,7 +164,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                       <span className="text-sm">{link.title}</span>
 
                       {link.note && (
-                        <span className="ml-2 text-[10px] text-gray-500">
+                        <span className="block sm:inline sm:ml-2 text-[10px] text-gray-500">
                           {link.note}
                         </span>
                       )}

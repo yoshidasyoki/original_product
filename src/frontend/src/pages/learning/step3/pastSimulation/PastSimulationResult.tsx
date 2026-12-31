@@ -1,8 +1,9 @@
+import { productLabel } from "./investmentProduct";
 import AssetChart from "./AssetChart";
 import type {
   PastSimulationResponse,
   PastSimulationForm,
-} from "../../../types/investment";
+} from "../../../../types/investment";
 
 // 運用結果を通貨単位に変換する関数
 function formatMoney(value: number): string {
@@ -31,7 +32,7 @@ export default function SimulationResult({
 
   return (
     <div className="max-w-3xl mx-auto pt-8">
-      <h3 className="text-lg font-bold">シミュレーション結果（S&P500）</h3>
+      <h3 className="text-lg font-bold">シミュレーション結果：{productLabel(result.conditions.name)}</h3>
 
       <p className="text-xs text-gray-500 mt-2">
         積立額：{formatMoney(form.monthlyAmount)}円
