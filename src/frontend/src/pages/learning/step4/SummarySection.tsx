@@ -18,7 +18,7 @@ const curriculums = [
   },
   {
     id: 2,
-    title: "投資のリスクとリターン",
+    title: "家計（投資可能額）の把握",
   },
   {
     id: 3,

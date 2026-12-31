@@ -156,9 +156,14 @@ export default function PastSimulationSection() {
         シミュレーションを行ってみましょう。
       </p>
 
-      <p className="text-xs text-gray-500">
-        ※ 過去の運用実績は将来の運用成果を保証するものではありません。
-      </p>
+      <div className="flex flex-col gap-1 text-xs text-gray-500">
+        <p>※1 過去の運用実績は将来の運用成果を保証するものではありません。</p>
+        <p>
+          ※2
+          海外の投資商品については過去の為替レートを用いて円換算しているため、運用結果には為替変動の影響も含まれます。
+        </p>
+        <p>※3 手数料についてはシミュレーションには含まれておりません。</p>
+      </div>
 
       {product ? (
         <PastSimulationForm
