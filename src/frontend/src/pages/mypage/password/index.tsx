@@ -170,6 +170,9 @@ export default function PasswordEditPage() {
             >
               新しいパスワード
             </label>
+            <p className="text-xs text-gray-500 mb-1">
+              ※ 8文字以上で設定してください
+            </p>
 
             <Input
               id="password"
