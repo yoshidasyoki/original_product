@@ -4,9 +4,11 @@ import type { User } from "../types/user";
 type AuthContextType = {
   user: User | null;
   isLoading: boolean;
+  isGuest: boolean;
   isAuthenticated: boolean;
   justLoggedOut: boolean;
   login: (email: string, password: string) => Promise<void>;
+  guestLogin: () => Promise<void>;
   logout: () => Promise<void>;
   clearAuth: () => void;
   refreshUser: () => Promise<void>;

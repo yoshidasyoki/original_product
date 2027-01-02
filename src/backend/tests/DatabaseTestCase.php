@@ -5,12 +5,15 @@ namespace Tests;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 abstract class DatabaseTestCase extends TestCase
 {
     use RefreshDatabase;
 
+    // 開発用・本番用DBの誤初期化を防ぐため、テスト専用DBであることを確認
     protected function beforeRefreshingDatabase(): void
     {
         $database = DB::connection()->getDatabaseName();
@@ -19,9 +22,23 @@ abstract class DatabaseTestCase extends TestCase
         }
     }
 
-    protected function createUser(): User
+    // テスト用ユーザーを作成
+    protected function createUser(string $role = 'user'): User
     {
-        // The default factory includes email_verified_at and remember_token, absent from users.
-        return User::create(User::factory()->make()->only(['name', 'email', 'password']));
+        return User::create([
+            'name' => 'テストユーザー',
+            'email' => Str::uuid().'@example.com',
+            'password' => Hash::make('password'),
+            'role' => $role,
+        ]);
+    }
+
+    // テスト用ユーザーを作成してログイン
+    protected function loginAsUser(string $role = 'user'): User
+    {
+        $user = $this->createUser($role);
+        $this->actingAs($user, 'web');
+
+        return $user;
     }
 }

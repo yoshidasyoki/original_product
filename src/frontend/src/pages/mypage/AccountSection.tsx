@@ -1,16 +1,18 @@
+import { LockKeyhole } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import Button from "../../components/Button";
 
 export default function AccountSection() {
-  const { user } = useAuth();
+  const { user, isGuest } = useAuth();
 
   const editButtonProps = {
-    borderColor: "border-gray-300",
+    disabled: isGuest,
+    borderColor: "border-gray-400",
     bgColor: "bg-gray-100",
     textColor: "text-gray-700",
     hoverBorderColor: "hover:border-gray-400",
     hoverBgColor: "hover:bg-gray-200",
-    className: "px-6 py-2 text-sm",
+    className: "px-6 py-2 text-sm disabled:opacity-50",
   };
 
   return (
@@ -18,6 +20,12 @@ export default function AccountSection() {
       <h2 className="text-xl font-medium mb-6">アカウント情報</h2>
 
       <div className="space-y-4">
+        {isGuest && (
+          <p className="text-sm text-gray-500">
+            ※ ゲストユーザはアカウント情報の変更を行えません。
+          </p>
+        )}
+
         {/* ユーザー情報 */}
         <div className="border border-gray-300 rounded-lg p-5 sm:p-6">
           <dl className="space-y-4">
@@ -37,6 +45,7 @@ export default function AccountSection() {
           <div className="flex justify-end mt-4">
             <Button to="/mypage/account" {...editButtonProps}>
               編集する
+              {isGuest && <LockKeyhole size={14} />}
             </Button>
           </div>
         </div>
@@ -53,6 +62,7 @@ export default function AccountSection() {
             <div className="ml-auto">
               <Button to="/mypage/password" {...editButtonProps}>
                 編集する
+                {isGuest && <LockKeyhole size={14} />}
               </Button>
             </div>
           </div>

@@ -6,6 +6,7 @@ use App\Models\Curriculum;
 use App\Models\User;
 use App\Models\UserLearningProgress;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * @phpstan-type RegisterForm array{
@@ -21,26 +22,37 @@ class RegisterUserService
      */
     public function register(array $form): User
     {
-        $user = DB::transaction(function () use ($form) {
-            $user = $this->createUser($form);
-            $this->setInitLearningProgress($user->id);
+        return $this->createUser($form, 'user');
+    }
 
-            return $user;
-        });
+    public function registerGuest(): User
+    {
+        $form = [
+            'name' => 'ゲストユーザ',
+            'email' => 'guest-'.Str::uuid().'@mail',
+            'password' => Str::random(8),
+        ];
 
-        return $user;
+        return $this->createUser($form, 'guest');
     }
 
     /**
      * @param  RegisterForm  $form
      */
-    private function createUser(array $form): User
+    private function createUser(array $form, string $role): User
     {
-        return User::create([
-            'name' => $form['name'],
-            'email' => $form['email'],
-            'password' => $form['password'],
-        ]);
+        return DB::transaction(function () use ($form, $role) {
+            $user = User::create([
+                'name' => $form['name'],
+                'email' => $form['email'],
+                'password' => $form['password'],
+                'role' => $role,
+            ]);
+
+            $this->setInitLearningProgress($user->id);
+
+            return $user;
+        });
     }
 
     private function setInitLearningProgress(int $userId): void
@@ -49,7 +61,6 @@ class RegisterUserService
         $progresses = [];
         $now = now();
 
-        // 学習進捗の登録データを作成
         foreach ($curriculums as $curriculum) {
             $progresses[] = [
                 'user_id' => $userId,
@@ -60,7 +71,6 @@ class RegisterUserService
             ];
         }
 
-        // 学習進捗を一括登録
         UserLearningProgress::insert($progresses);
     }
 }

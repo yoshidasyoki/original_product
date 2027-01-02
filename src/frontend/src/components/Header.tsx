@@ -11,7 +11,7 @@ export default function Header() {
   const navigate = useNavigate();
   const { showFlashMessage } = useFlashMessage();
 
-  const { user, isAuthenticated, isLoading, logout } = useAuth();
+  const { user, isAuthenticated, isLoading, isGuest, logout } = useAuth();
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -32,6 +32,14 @@ export default function Header() {
     }
   }
 
+  function getGreeting(): string {
+    if (!isAuthenticated) {
+      return "ようこそ！";
+    }
+
+    return `ようこそ、${user?.name}さん`;
+  }
+
   return (
     <>
       <header className="sticky top-0 z-30 bg-theme-700 text-white">
@@ -46,12 +54,14 @@ export default function Header() {
               <Menu size={24} />
             </button>
 
-            {!isLoading && (
-              <span className="text-xs sm:text-sm md:text-base font-medium whitespace-nowrap">
-                <span className="hidden sm:inline">ようこそ、</span>
-                {user?.name ?? "ゲスト"}さん
-              </span>
-            )}
+            <div
+              className="flex gap-2 items-center justify-center
+             text-xs sm:text-sm md:text-base font-medium
+             whitespace-nowrap"
+            >
+              <span>{getGreeting()}</span>
+              {isGuest && <span className="text-xs">※ お試し利用中</span>}
+            </div>
           </div>
 
           {/* ヘッダー右側 */}
