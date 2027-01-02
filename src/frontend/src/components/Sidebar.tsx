@@ -1,4 +1,7 @@
+import { useState } from "react";
 import { NavLink } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
+import { useFlashMessage } from "../contexts/FlashMessageContext";
 import {
   X,
   Home,
@@ -12,6 +15,7 @@ import {
   Settings,
   LockKeyhole,
   UserRoundX,
+  LogOut,
 } from "lucide-react";
 
 import logo from "../assets/images/common/logo.svg";
@@ -33,7 +37,7 @@ const learningLinks = [
     title: "家計簿管理",
     to: "/learning/step2",
     icon: PiggyBank,
-    note: "※ ログインが必要です",
+    requiresAuth: true,
   },
   {
     step: "STEP 03",
@@ -64,11 +68,19 @@ const accountLinks = [
     title: "アカウント情報の編集",
     to: "/mypage/account",
     icon: Settings,
+    requiresRegularUser: true,
   },
   {
     title: "パスワード変更",
     to: "/mypage/password",
     icon: LockKeyhole,
+    requiresRegularUser: true,
+  },
+  {
+    title: "退会手続き",
+    to: "/mypage/withdrawal",
+    icon: UserRoundX,
+    requiresRegularUser: true,
   },
 ];
 
@@ -78,15 +90,39 @@ type SidebarProps = {
 };
 
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
-  // 現在いるページを色付け表示させるため動的にクラス名を生成する
-  const linkClassName = ({ isActive }: { isActive: boolean }) => {
-    const baseClass =
-      "flex items-center gap-4 px-4 py-2.5 rounded-lg transition-colors duration-150";
+  const { isAuthenticated, isGuest, logout } = useAuth();
+  const { showFlashMessage } = useFlashMessage();
 
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  // 共通のスタイル
+  const baseClass =
+    "flex items-center gap-4 px-4 py-2.5 rounded-lg transition-colors duration-150";
+
+  // 現在いるページのスタイル
+  const linkClassName = ({ isActive }: { isActive: boolean }) => {
     return isActive
-      ? baseClass + " " + "bg-theme-100 text-theme-700 font-bold"
-      : baseClass + " " + "text-gray-600 hover:bg-gray-100";
+      ? `${baseClass} bg-theme-100 text-theme-700 font-bold`
+      : `${baseClass} text-gray-600 hover:bg-gray-100`;
   };
+
+  // ログアウト処理
+  async function handleLogout(): Promise<void> {
+    if (isLoggingOut) return;
+
+    setIsLoggingOut(true);
+
+    try {
+      await logout();
+      onClose();
+      showFlashMessage("success", "ログアウトしました");
+    } catch (error) {
+      console.error(error);
+      showFlashMessage("error", "ログアウトに失敗しました");
+    } finally {
+      setIsLoggingOut(false);
+    }
+  }
 
   return (
     <>
@@ -163,9 +199,9 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
                       <span className="text-sm">{link.title}</span>
 
-                      {link.note && (
+                      {link.requiresAuth && !isAuthenticated && (
                         <span className="block sm:inline sm:ml-2 text-[10px] text-gray-500">
-                          {link.note}
+                          ※ ログインが必要です
                         </span>
                       )}
                     </div>
@@ -176,43 +212,81 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           </div>
 
           {/* アカウント */}
-          <div className="mt-5 pt-5 border-t border-gray-200">
-            <h2 className="text-sm text-gray-500 px-2 mb-2">アカウント</h2>
+          {isAuthenticated && (
+            <>
+              <div className="mt-5 pt-5 border-t border-gray-200">
+                <h2 className="text-sm text-gray-500 px-2 mb-2">アカウント</h2>
 
-            <ul className="space-y-1">
-              {accountLinks.map((link) => (
-                <li key={link.to}>
-                  <NavLink
-                    to={link.to}
-                    end
-                    onClick={onClose}
-                    className={linkClassName}
-                  >
-                    <link.icon
-                      size={18}
-                      strokeWidth={1.5}
-                      className="shrink-0"
-                    />
+                <ul className="space-y-1">
+                  {accountLinks.map((link) => {
+                    const isDisabled = isGuest && link.requiresRegularUser;
 
-                    <span className="text-sm">{link.title}</span>
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </div>
+                    return (
+                      <li key={link.to}>
+                        {isDisabled ? (
+                          <div
+                            className={`${baseClass} text-gray-400 cursor-not-allowed`}
+                          >
+                            <link.icon
+                              size={18}
+                              strokeWidth={1.5}
+                              className="shrink-0"
+                            />
 
-          {/* 退会手続き */}
-          <div className="mt-5 pt-5 border-t border-gray-200">
-            <NavLink
-              to="/mypage/withdrawal"
-              onClick={onClose}
-              className={linkClassName}
-            >
-              <UserRoundX size={18} strokeWidth={1.5} className="shrink-0" />
+                            <span className="text-sm">{link.title}</span>
 
-              <span className="text-sm">退会手続き</span>
-            </NavLink>
-          </div>
+                            <LockKeyhole size={12} className="ml-auto" />
+                          </div>
+                        ) : (
+                          <NavLink
+                            to={link.to}
+                            end
+                            onClick={onClose}
+                            className={linkClassName}
+                          >
+                            <link.icon
+                              size={18}
+                              strokeWidth={1.5}
+                              className="shrink-0"
+                            />
+
+                            <span className="text-sm">{link.title}</span>
+                          </NavLink>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                {isGuest && (
+                  <p className="px-4 mt-2 text-[10px] text-gray-400">
+                    ※ ゲストユーザは一部の機能を利用できません。
+                  </p>
+                )}
+              </div>
+
+              {/* ログアウト */}
+              <div className="mt-5 pt-5 border-t border-gray-200">
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={isLoggingOut}
+                  className={`
+                  ${baseClass}
+                  w-full text-gray-600 hover:bg-gray-100
+                  cursor-pointer
+                  disabled:opacity-50 disabled:cursor-not-allowed
+                `}
+                >
+                  <LogOut size={18} strokeWidth={1.5} className="shrink-0" />
+
+                  <span className="text-sm">
+                    {isLoggingOut ? "ログアウト中..." : "ログアウト"}
+                  </span>
+                </button>
+              </div>
+            </>
+          )}
         </nav>
       </aside>
     </>

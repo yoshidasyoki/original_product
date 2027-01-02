@@ -22,10 +22,6 @@ class TransactionsTest extends DatabaseTestCase
     {
         parent::setUp();
 
-        // ログインユーザーの作成
-        $this->user = $this->createUser();
-        $this->actingAs($this->user);
-
         // 収入カテゴリの作成
         $this->incomeCategory = HouseholdCategory::create([
             'name' => '給与',
@@ -41,6 +37,7 @@ class TransactionsTest extends DatabaseTestCase
         ]);
     }
 
+    // テスト用に家計簿データを作成するメソッド
     private function createTransaction(
         User $user,
         HouseholdCategory $category,
@@ -66,13 +63,17 @@ class TransactionsTest extends DatabaseTestCase
     }
 
     // 収入を登録できることを確認
-    public function test_can_create_income(): void
+    #[TestWith(['user'])] // 一般ユーザアカウントでテスト
+    #[TestWith(['guest'])] // ゲストユーザアカウントでテスト
+    public function test_can_create_income(string $role): void
     {
+        $this->user = $this->loginAsUser($role);
         $form = $this->createFormData($this->incomeCategory);
-        $response = $this->postJson(self::URL, $form);
 
-        $response->assertCreated();
-        $response->assertJsonPath('data.type', 'income');
+        $this->postJson(self::URL, $form)
+            ->assertCreated()
+            ->assertJsonPath('data.type', 'income');
+
         $this->assertDatabaseHas('household_transactions', [
             'user_id' => $this->user->id,
             'household_category_id' => $this->incomeCategory->id,
@@ -83,13 +84,17 @@ class TransactionsTest extends DatabaseTestCase
     }
 
     // 支出を登録できることを確認
-    public function test_can_create_expense(): void
+    #[TestWith(['user'])]
+    #[TestWith(['guest'])]
+    public function test_can_create_expense(string $role): void
     {
+        $this->user = $this->loginAsUser($role);
         $form = $this->createFormData($this->expenseCategory);
-        $response = $this->postJson(self::URL, $form);
 
-        $response->assertCreated();
-        $response->assertJsonPath('data.type', 'expense');
+        $this->postJson(self::URL, $form)
+            ->assertCreated()
+            ->assertJsonPath('data.type', 'expense');
+
         $this->assertDatabaseHas('household_transactions', [
             'user_id' => $this->user->id,
             'household_category_id' => $this->expenseCategory->id,
@@ -100,24 +105,31 @@ class TransactionsTest extends DatabaseTestCase
     }
 
     // 必須項目が未入力の場合は登録できないことを確認
-    public function test_cannot_create_without_required_fields(): void
+    #[TestWith(['user'])]
+    #[TestWith(['guest'])]
+    public function test_cannot_create_without_required_fields(string $role): void
     {
+        $this->user = $this->loginAsUser($role);
         $form = [];
-        $response = $this->postJson(self::URL, $form);
 
-        $response->assertUnprocessable();
-        $response->assertJsonValidationErrors([
-            'categoryId',
-            'date',
-            'amount',
-        ]);
+        $this->postJson(self::URL, $form)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors([
+                'categoryId',
+                'date',
+                'amount',
+            ]);
 
         $this->assertDatabaseCount('household_transactions', 0);
     }
 
     // 指定月の自分の収支データのみ取得できることを確認
-    public function test_can_get_own_transactions_for_requested_month(): void
+    #[TestWith(['user'])]
+    #[TestWith(['guest'])]
+    public function test_can_get_own_transactions_for_requested_month(string $role): void
     {
+        $this->user = $this->loginAsUser($role);
+
         // 取得対象のデータ
         $transaction = $this->createTransaction(
             $this->user,
@@ -134,9 +146,8 @@ class TransactionsTest extends DatabaseTestCase
             '2025-05-10'
         );
 
-        // 他のユーザーのデータ
+        // 他のユーザーのデータも登録
         $anotherUser = $this->createUser();
-
         $this->createTransaction(
             $anotherUser,
             $this->expenseCategory,
@@ -144,51 +155,49 @@ class TransactionsTest extends DatabaseTestCase
             '2025-04-10'
         );
 
-        $response = $this->getJson(self::URL.'?month=2025-04');
-
-        $response->assertOk();
-        $response->assertJsonCount(1, 'data.transactions');
-        $response->assertJsonPath(
-            'data.transactions.0.id',
-            $transaction->id
-        );
+        $this->getJson(self::URL.'?month=2025-04')
+            ->assertOk()
+            ->assertJsonCount(1, 'data.transactions')
+            ->assertJsonPath(
+                'data.transactions.0.id',
+                $transaction->id
+            );
     }
 
     // 自分の収支データの詳細を取得できることを確認
-    public function test_can_get_own_transaction(): void
+    #[TestWith(['user'])]
+    #[TestWith(['guest'])]
+    public function test_can_get_own_transaction(string $role): void
     {
+        $this->user = $this->loginAsUser($role);
         $transaction = $this->createTransaction(
             $this->user,
             $this->expenseCategory,
             200
         );
 
-        $response = $this->getJson(
-            self::URL.'/'.$transaction->id
-        );
-
-        $response->assertOk();
-        $response->assertJsonPath('data.id', $transaction->id);
-        $response->assertJsonPath('data.amount', 200);
+        $this->getJson(self::URL.'/'.$transaction->id)
+            ->assertOk()
+            ->assertJsonPath('data.id', $transaction->id)
+            ->assertJsonPath('data.amount', 200);
     }
 
     // 自分の収支データを更新できることを確認
-    public function test_can_update_own_transaction(): void
+    #[TestWith(['user'])]
+    #[TestWith(['guest'])]
+    public function test_can_update_own_transaction(string $role): void
     {
+        $this->user = $this->loginAsUser($role);
+
         $transaction = $this->createTransaction(
             $this->user,
             $this->expenseCategory,
             200
         );
-
         $form = $this->createFormData($this->incomeCategory);
 
-        $response = $this->patchJson(
-            self::URL.'/'.$transaction->id,
-            $form
-        );
-
-        $response->assertOk();
+        $this->patchJson(self::URL.'/'.$transaction->id, $form)
+            ->assertOk();
 
         $this->assertDatabaseHas('household_transactions', [
             'id' => $transaction->id,
@@ -200,24 +209,23 @@ class TransactionsTest extends DatabaseTestCase
     }
 
     // 不正な金額が入力された場合は更新されないことを確認
-    public function test_cannot_update_with_invalid_amount(): void
+    #[TestWith(['user'])]
+    #[TestWith(['guest'])]
+    public function test_cannot_update_with_invalid_amount(string $role): void
     {
+        $this->user = $this->loginAsUser($role);
+
         $transaction = $this->createTransaction(
             $this->user,
             $this->expenseCategory,
             200
         );
-
         $form = $this->createFormData($this->incomeCategory);
         $form['amount'] = 0;
 
-        $response = $this->patchJson(
-            self::URL.'/'.$transaction->id,
-            $form
-        );
-
-        $response->assertUnprocessable();
-        $response->assertJsonValidationErrors('amount');
+        $this->patchJson(self::URL.'/'.$transaction->id, $form)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('amount');
 
         $this->assertDatabaseHas('household_transactions', [
             'id' => $transaction->id,
@@ -228,31 +236,38 @@ class TransactionsTest extends DatabaseTestCase
     }
 
     // 自分の収支データを削除できることを確認
-    public function test_can_delete_own_transaction(): void
+    #[TestWith(['user'])]
+    #[TestWith(['guest'])]
+    public function test_can_delete_own_transaction(string $role): void
     {
+        $this->user = $this->loginAsUser($role);
+
         $transaction = $this->createTransaction(
             $this->user,
             $this->expenseCategory,
             200
         );
 
-        $response = $this->deleteJson(
-            self::URL.'/'.$transaction->id
-        );
-
-        $response->assertOk();
+        $this->deleteJson(self::URL.'/'.$transaction->id)
+            ->assertOk();
 
         $this->assertModelMissing($transaction);
     }
 
     // 他のユーザーの収支データにアクセスできないことを確認
-    #[TestWith(['GET'])]
-    #[TestWith(['PUT'])]
-    #[TestWith(['PATCH'])]
-    #[TestWith(['DELETE'])]
+    #[TestWith(['GET', 'user'])]
+    #[TestWith(['GET', 'guest'])]
+    #[TestWith(['PUT', 'user'])]
+    #[TestWith(['PUT', 'guest'])]
+    #[TestWith(['PATCH', 'user'])]
+    #[TestWith(['PATCH', 'guest'])]
+    #[TestWith(['DELETE', 'user'])]
+    #[TestWith(['DELETE', 'guest'])]
     public function test_cannot_access_another_users_transaction(
-        string $method
+        string $method,
+        string $role
     ): void {
+        $this->user = $this->loginAsUser($role);
         $anotherUser = $this->createUser();
 
         $transaction = $this->createTransaction(
@@ -262,18 +277,12 @@ class TransactionsTest extends DatabaseTestCase
         );
 
         $form = [];
-
         if ($method === 'PUT' || $method === 'PATCH') {
             $form = $this->createFormData($this->incomeCategory);
         }
 
-        $response = $this->json(
-            $method,
-            self::URL.'/'.$transaction->id,
-            $form
-        );
-
-        $response->assertNotFound();
+        $this->json($method, self::URL.'/'.$transaction->id, $form)
+            ->assertNotFound();
 
         $this->assertDatabaseHas('household_transactions', [
             'id' => $transaction->id,

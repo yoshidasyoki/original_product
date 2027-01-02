@@ -10,7 +10,7 @@ import Button from "../../components/Button";
 import Input from "../../components/Input";
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, guestLogin } = useAuth();
   const { showFlashMessage } = useFlashMessage();
 
   const [email, setEmail] = useState("");
@@ -18,9 +18,13 @@ export default function LoginPage() {
 
   const [error, setError] = useState("");
   const [errors, setErrors] = useState<Record<string, string[]>>({});
-  const [isLoading, setIsLoading] = useState(false);
 
-  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+  const [loadingType, setLoadingType] = useState<"login" | "guest" | null>(
+    null,
+  );
+  const isLoading = loadingType !== null;
+
+  async function handleLogin(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
 
     if (isLoading) return;
@@ -41,7 +45,7 @@ export default function LoginPage() {
 
     setError("");
     setErrors({});
-    setIsLoading(true);
+    setLoadingType("login");
 
     try {
       await login(email, password);
@@ -71,7 +75,32 @@ export default function LoginPage() {
         behavior: "smooth",
       });
     } finally {
-      setIsLoading(false);
+      setLoadingType(null);
+    }
+  }
+
+  // ゲストログイン
+  async function handleGuestLogin(): Promise<void> {
+    if (isLoading) return;
+
+    setError("");
+    setErrors({});
+    setLoadingType("guest");
+
+    try {
+      await guestLogin();
+      showFlashMessage("success", "ゲストログインしました");
+    } catch (error) {
+      console.error(error);
+      setError("ゲストログインに失敗しました。");
+
+      window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: "smooth",
+      });
+    } finally {
+      setLoadingType(null);
     }
   }
 
@@ -121,7 +150,7 @@ export default function LoginPage() {
           )}
 
           {/* ログインフォーム */}
-          <form onSubmit={handleSubmit} noValidate className="space-y-5">
+          <form onSubmit={handleLogin} noValidate className="space-y-5">
             <div>
               <label htmlFor="email" className="block text-sm mb-2">
                 メールアドレス
@@ -165,8 +194,38 @@ export default function LoginPage() {
                 disabled={isLoading}
                 className="w-full py-2"
               >
-                {isLoading ? "ログイン中..." : "ログイン"}
+                {loadingType === "login" ? "ログイン中..." : "ログイン"}
               </Button>
+            </div>
+
+            {/* 区切り線 */}
+            <div className="flex items-center gap-3 my-5">
+              <div className="flex-1 border-t border-gray-200" />
+              <span className="text-xs text-gray-400">または</span>
+              <div className="flex-1 border-t border-gray-200" />
+            </div>
+
+            {/* ゲストログイン */}
+            <div className="mt-5 text-center">
+              <Button
+                type="button"
+                onClick={handleGuestLogin}
+                disabled={isLoading}
+                borderColor="border-theme-300"
+                bgColor="bg-white"
+                textColor="text-theme-700"
+                hoverBgColor="hover:bg-white"
+                className="w-full py-2"
+              >
+                {loadingType === "guest" ? "ログイン中..." : "ゲストログイン"}
+              </Button>
+
+              <p className="text-xs text-gray-400 mt-3">
+                アカウント登録不要でお試しいただけます。
+              </p>
+              <p className="text-xs text-gray-400 mt-1">
+                ※ 登録データはログアウト時に削除されます。
+              </p>
             </div>
           </form>
 

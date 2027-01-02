@@ -1,8 +1,14 @@
 import { createPath, Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 
-export default function ProtectedRoute() {
-  const { isAuthenticated, isLoading, justLoggedOut } = useAuth();
+type ProtectedRouteProps = {
+  requiresRegularUser?: boolean;
+};
+
+export default function ProtectedRoute({
+  requiresRegularUser = false,
+}: ProtectedRouteProps) {
+  const { isAuthenticated, isLoading, justLoggedOut, isGuest } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
@@ -15,7 +21,14 @@ export default function ProtectedRoute() {
       return <Navigate to="/" />;
     }
 
-    return <Navigate to="/login" state={{ from: createPath(location) }} replace />;
+    return (
+      <Navigate to="/login" state={{ from: createPath(location) }} replace />
+    );
+  }
+
+  // ゲストユーザーのアクセスを制限
+  if (requiresRegularUser && isGuest) {
+    return <Navigate to="/errors/403page" replace />;
   }
 
   return <Outlet />;

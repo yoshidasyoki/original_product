@@ -27,8 +27,8 @@ export default function Button({
   hoverTextColor = "",
   className = "",
   type = "button",
-  onClick,
   disabled = false,
+  onClick,
 }: ButtonProps) {
   const buttonClassName = `
     inline-flex items-center justify-center gap-3
@@ -37,14 +37,14 @@ export default function Button({
     ${borderColor}
     ${bgColor}
     ${textColor}
-    ${hoverBorderColor}
-    ${hoverBgColor}
-    ${hoverTextColor}
+    ${disabled ? "" : hoverBorderColor}
+    ${disabled ? "" : hoverBgColor}
+    ${disabled ? "" : hoverTextColor}
     ${className}
     ${disabled ? "cursor-not-allowed" : "cursor-pointer"}
   `;
 
-  if (to) {
+  if (to && !disabled) {
     return (
       <Link to={to} className={buttonClassName}>
         {children}

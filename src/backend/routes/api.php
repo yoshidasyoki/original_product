@@ -21,11 +21,14 @@ Route::get('/health', function () {
     return response()->json(['status' => 'OK'], 200);
 });
 
-// ---- ゲスト専用 ----
+// ---- 未ログイン状態で受け付けるリクエスト処理 ----
 Route::middleware('guest:web')->group(function () {
     // ログイン認証
     Route::post('/login', [AuthController::class, 'login'])
         ->middleware('throttle:login');
+
+    // ゲストログイン
+    Route::post('/guest-login', [AuthController::class, 'guestLogin']);
 
     // ユーザー登録
     Route::post('/users', [UsersController::class, 'store'])
@@ -40,9 +43,13 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     // アカウント関連
     Route::controller(AccountsController::class)->group(function () {
         Route::get('/me', 'index');
-        Route::patch('/me', 'update');
-        Route::put('/me/password', 'updatePassword');
-        Route::delete('/me', 'destroy');
+
+        // ゲストユーザのアカウント管理は制限する
+        Route::middleware('can:manage-guest-account')->group(function () {
+            Route::patch('/me', 'update');
+            Route::put('/me/password', 'updatePassword');
+            Route::delete('/me', 'destroy');
+        });
     });
 
     // 家計簿機能

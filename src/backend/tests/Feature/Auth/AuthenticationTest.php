@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Tests\DatabaseTestCase;
 
+// ログイン認証の動作確認
 class AuthenticationTest extends DatabaseTestCase
 {
     private const REGISTRATION = [
@@ -25,8 +26,8 @@ class AuthenticationTest extends DatabaseTestCase
     // ユーザ登録が行えることを確認
     public function test_registration_stores_the_user_with_a_hashed_password(): void
     {
-        $response = $this->postJson('/api/users', self::REGISTRATION);
-        $response->assertCreated();
+        $this->postJson('/api/users', self::REGISTRATION)
+            ->assertCreated();
 
         $user = User::where('email', self::REGISTRATION['email'])->first();
         $this->assertSame('Taro', $user->name);
@@ -36,15 +37,15 @@ class AuthenticationTest extends DatabaseTestCase
     // 必須項目が抜けていた場合に登録処理がされないことを確認
     public function test_registration_requires_all_fields(): void
     {
-        $response = $this->postJson('/api/users', []);
-        $response->assertUnprocessable();
+        $this->postJson('/api/users', [])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors([
+                'name',
+                'email',
+                'password',
+                'passwordConfirmation',
+            ]);
 
-        $response->assertJsonValidationErrors([
-            'name',
-            'email',
-            'password',
-            'passwordConfirmation',
-        ]);
         $this->assertDatabaseCount('users', 0);
     }
 
@@ -53,9 +54,10 @@ class AuthenticationTest extends DatabaseTestCase
     {
         $user = $this->createUser();
 
-        $response = $this->postJson('/api/users', [...self::REGISTRATION, 'email' => $user->email]);
-        $response->assertUnprocessable();
-        $response->assertJsonValidationErrors('email');
+        $this->postJson('/api/users', [...self::REGISTRATION, 'email' => $user->email])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('email');
+
         $this->assertDatabaseCount('users', 1);
     }
 
@@ -68,8 +70,10 @@ class AuthenticationTest extends DatabaseTestCase
             'email' => $user->email,
             'password' => 'password',
         ]);
-        $response->assertOk();
-        $response->assertJsonPath('data.id', $user->id);
+
+        $response
+            ->assertOk()
+            ->assertJsonPath('data.id', $user->id);
         $this->assertAuthenticatedAs($user, 'web');
     }
 
@@ -82,6 +86,7 @@ class AuthenticationTest extends DatabaseTestCase
             'email' => $user->email,
             'password' => 'incorrect',
         ]);
+
         $response->assertUnauthorized();
         $this->assertGuest('web');
     }
@@ -93,6 +98,7 @@ class AuthenticationTest extends DatabaseTestCase
             'email' => 'unknown@example.com',
             'password' => 'incorrect',
         ]);
+
         $response->assertUnauthorized();
         $this->assertGuest('web');
     }
@@ -103,8 +109,8 @@ class AuthenticationTest extends DatabaseTestCase
         $user = $this->createUser();
         $this->actingAs($user, 'web');
 
-        $response = $this->postJson('/api/logout');
-        $response->assertOk();
+        $this->postJson('/api/logout')
+            ->assertOk();
         $this->assertGuest('web');
     }
 }

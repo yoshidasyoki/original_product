@@ -41,16 +41,20 @@ export default function App() {
         <Route path="/errors/404page" element={<NotFoundPage />} />
         <Route path="*" element={<NotFoundPage />} />
 
-        {/* ログイン状態でのみアクセス可能 */}
+        {/* 認証済みユーザーがアクセス可能（ゲストユーザ含む） */}
         <Route element={<ProtectedRoute />}>
           <Route path="/learning/step2" element={<Step2Page />} />
           <Route path="/household/transactions/create" element={<TransactionCreatePage />} />
           <Route path="/household/transactions/:id/edit" element={<TransactionEditPage />} />
           <Route path="/mypage" element={<MyPage />} />
+          <Route path="/mypage/learning" element={<LearningProgressEditPage />} />
+        </Route>
+
+        {/* 認証済みユーザーがアクセス可能（ゲストユーザ除く） */}
+        <Route element={<ProtectedRoute requiresRegularUser={true} />}>
           <Route path="/mypage/account" element={<AccountEditPage />} />
           <Route path="/mypage/password" element={<PasswordEditPage />} />
           <Route path="/mypage/withdrawal" element={<AccountDeletePage />} />
-          <Route path="/mypage/learning" element={<LearningProgressEditPage />} />
         </Route>
       </Route>
 

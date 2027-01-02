@@ -9,6 +9,11 @@ export async function login(email: string, password: string): Promise<void> {
   });
 }
 
+export async function guestLogin(): Promise<void> {
+  await request("/sanctum/csrf-cookie");
+  await request("/api/guest-login", "POST");
+}
+
 export async function logout(): Promise<void> {
   await request("/api/logout", "POST");
 }

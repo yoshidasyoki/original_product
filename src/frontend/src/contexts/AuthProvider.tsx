@@ -2,7 +2,11 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 
-import { login as loginApi, logout as logoutApi } from "../api/auth";
+import {
+  login as loginApi,
+  guestLogin as guestLoginApi,
+  logout as logoutApi,
+} from "../api/auth";
 import { getLoggedInUser } from "../api/account";
 import type { User } from "../types/user";
 import { ApiError } from "../api/ApiError";
@@ -49,8 +53,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // ログイン
   async function login(email: string, password: string): Promise<void> {
     await loginApi(email, password);
-    const response = await getLoggedInUser();
-    setUser(response.data);
+    await refreshUser();
+  }
+
+  // ゲストログイン
+  async function guestLogin(): Promise<void> {
+    await guestLoginApi();
+    await refreshUser();
   }
 
   // ログアウト処理
@@ -76,9 +85,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
       value={{
         user,
         isLoading,
+        isGuest: user?.role === "guest",
         isAuthenticated: user !== null,
         justLoggedOut,
         login,
+        guestLogin,
         logout,
         clearAuth,
         refreshUser,

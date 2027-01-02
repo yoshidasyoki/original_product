@@ -5,6 +5,7 @@ namespace Tests\Feature\Household;
 use App\Models\HouseholdCategory;
 use App\Models\HouseholdTransaction;
 use App\Models\User;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\DatabaseTestCase;
 
 class SummariesTest extends DatabaseTestCase
@@ -22,9 +23,6 @@ class SummariesTest extends DatabaseTestCase
     protected function setUp(): void
     {
         parent::setUp();
-
-        $this->user = $this->createUser();
-        $this->actingAs($this->user);
 
         // 収入カテゴリ
         $this->incomeCategory = HouseholdCategory::create([
@@ -48,6 +46,7 @@ class SummariesTest extends DatabaseTestCase
         ]);
     }
 
+    // テスト用に家計簿データを作成するメソッド
     private function createTransaction(
         User $user,
         HouseholdCategory $category,
@@ -63,8 +62,12 @@ class SummariesTest extends DatabaseTestCase
     }
 
     // 指定月の自分の収支データのみカテゴリ別に集計されることを確認
-    public function test_can_get_monthly_summary(): void
+    #[TestWith(['user'])] // 一般ユーザアカウントでテスト
+    #[TestWith(['guest'])] // ゲストユーザアカウントでテスト
+    public function test_can_get_monthly_summary(string $role): void
     {
+        $this->user = $this->loginAsUser($role);
+
         // 集計対象の収入（給与）
         $this->createTransaction(
             $this->user,
@@ -106,9 +109,8 @@ class SummariesTest extends DatabaseTestCase
             '2025-03-10'
         );
 
-        // 他のユーザーの支出
+        // 他のユーザーの支出も登録してテスト
         $anotherUser = $this->createUser();
-
         $this->createTransaction(
             $anotherUser,
             $this->foodCategory,
@@ -116,14 +118,14 @@ class SummariesTest extends DatabaseTestCase
         );
 
         // APIリクエスト
-        $response = $this->getJson(self::URL.'?month=2025-04');
-
-        $response->assertOk();
+        $response = $this->getJson(self::URL.'?month=2025-04')
+            ->assertOk();
 
         // 収支合計の検証
-        $response->assertJsonPath('data.summary.income', 5000);
-        $response->assertJsonPath('data.summary.expense', 1500);
-        $response->assertJsonPath('data.summary.balance', 3500);
+        $response
+            ->assertJsonPath('data.summary.income', 5000)
+            ->assertJsonPath('data.summary.expense', 1500)
+            ->assertJsonPath('data.summary.balance', 3500);
 
         // カテゴリ数の検証
         $response->assertJsonCount(3, 'data.categorySummaries');
