@@ -37,7 +37,7 @@ const learningLinks = [
     title: "家計簿管理",
     to: "/learning/step2",
     icon: PiggyBank,
-    note: "※ ログインが必要です",
+    requiresAuth: true,
   },
   {
     step: "STEP 03",
@@ -199,9 +199,9 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
                       <span className="text-sm">{link.title}</span>
 
-                      {link.note && (
+                      {link.requiresAuth && !isAuthenticated && (
                         <span className="block sm:inline sm:ml-2 text-[10px] text-gray-500">
-                          {link.note}
+                          ※ ログインが必要です
                         </span>
                       )}
                     </div>
@@ -212,78 +212,80 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           </div>
 
           {/* アカウント */}
-          <div className="mt-5 pt-5 border-t border-gray-200">
-            <h2 className="text-sm text-gray-500 px-2 mb-2">アカウント</h2>
-
-            <ul className="space-y-1">
-              {accountLinks.map((link) => {
-                const isDisabled = isGuest && link.requiresRegularUser;
-
-                return (
-                  <li key={link.to}>
-                    {isDisabled ? (
-                      <div
-                        className={`${baseClass} text-gray-400 cursor-not-allowed`}
-                      >
-                        <link.icon
-                          size={18}
-                          strokeWidth={1.5}
-                          className="shrink-0"
-                        />
-
-                        <span className="text-sm">{link.title}</span>
-
-                        <LockKeyhole size={12} className="ml-auto" />
-                      </div>
-                    ) : (
-                      <NavLink
-                        to={link.to}
-                        end
-                        onClick={onClose}
-                        className={linkClassName}
-                      >
-                        <link.icon
-                          size={18}
-                          strokeWidth={1.5}
-                          className="shrink-0"
-                        />
-
-                        <span className="text-sm">{link.title}</span>
-                      </NavLink>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-
-            {isGuest && (
-              <p className="px-4 mt-2 text-[10px] text-gray-400">
-                ※ ゲストユーザは一部の機能を利用できません。
-              </p>
-            )}
-          </div>
-
-          {/* ログアウト */}
           {isAuthenticated && (
-            <div className="mt-5 pt-5 border-t border-gray-200">
-              <button
-                type="button"
-                onClick={handleLogout}
-                disabled={isLoggingOut}
-                className={`
+            <>
+              <div className="mt-5 pt-5 border-t border-gray-200">
+                <h2 className="text-sm text-gray-500 px-2 mb-2">アカウント</h2>
+
+                <ul className="space-y-1">
+                  {accountLinks.map((link) => {
+                    const isDisabled = isGuest && link.requiresRegularUser;
+
+                    return (
+                      <li key={link.to}>
+                        {isDisabled ? (
+                          <div
+                            className={`${baseClass} text-gray-400 cursor-not-allowed`}
+                          >
+                            <link.icon
+                              size={18}
+                              strokeWidth={1.5}
+                              className="shrink-0"
+                            />
+
+                            <span className="text-sm">{link.title}</span>
+
+                            <LockKeyhole size={12} className="ml-auto" />
+                          </div>
+                        ) : (
+                          <NavLink
+                            to={link.to}
+                            end
+                            onClick={onClose}
+                            className={linkClassName}
+                          >
+                            <link.icon
+                              size={18}
+                              strokeWidth={1.5}
+                              className="shrink-0"
+                            />
+
+                            <span className="text-sm">{link.title}</span>
+                          </NavLink>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                {isGuest && (
+                  <p className="px-4 mt-2 text-[10px] text-gray-400">
+                    ※ ゲストユーザは一部の機能を利用できません。
+                  </p>
+                )}
+              </div>
+
+              {/* ログアウト */}
+              <div className="mt-5 pt-5 border-t border-gray-200">
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={isLoggingOut}
+                  className={`
                   ${baseClass}
                   w-full text-gray-600 hover:bg-gray-100
                   cursor-pointer
                   disabled:opacity-50 disabled:cursor-not-allowed
                 `}
-              >
-                <LogOut size={18} strokeWidth={1.5} className="shrink-0" />
+                >
+                  <LogOut size={18} strokeWidth={1.5} className="shrink-0" />
 
-                <span className="text-sm">
-                  {isLoggingOut ? "ログアウト中..." : "ログアウト"}
-                </span>
-              </button>
-            </div>
+                  <span className="text-sm">
+                    {isLoggingOut ? "ログアウト中..." : "ログアウト"}
+                  </span>
+                </button>
+              </div>
+            </>
           )}
         </nav>
       </aside>
