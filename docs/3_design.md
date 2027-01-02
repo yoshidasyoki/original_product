@@ -32,41 +32,39 @@ Figmaを用いて実施。
 
 ## 2. DB設計・テーブル定義書
 ### 論理設計
-<img width="544" height="331" alt="image" src="https://github.com/user-attachments/assets/e7f898ca-9c93-4035-a7c9-aafecc7c8dcd" />
+<img width="552" height="371" alt="image" src="https://github.com/user-attachments/assets/e134dd5b-ebec-4654-8de2-01fbe6e97d3f" />
 
 ### 物理設計
-<img width="553" height="329" alt="image" src="https://github.com/user-attachments/assets/6d2b74a7-a867-42d7-9050-32bfcd32fd30" />
+<img width="540" height="371" alt="image" src="https://github.com/user-attachments/assets/1713e771-f4be-46bf-9910-65e35a49da29" />
 
 ### テーブル定義書
 ※ 文字コードはすべてMySQL8.4の標準である`utf8mb4`とする
 
 #### 1. usersテーブル
-| カラム名        | データ型          | NOT NULL | キー    | 初期値             | AUTO INCREMENT |
-| ------------     | ---------------- | ------- | ------- | ----------------- | -------------- |
-| id               | BIGINT UNSIGNED  | YES     | PRIMARY |                   | YES            |
-| name             | VARCHAR(50)      | YES     |         |                   |                |
-| email            | VARCHAR(255)     | YES     | UNIQUE  |                   |                |
-| password         | VARCHAR(100)     | YES     |         |                   |                |
-| created_at       | TIMESTAMP        | NO      |         |                   |                |
-| updated_at       | TIMESTAMP        | NO      |         |                   |                |
+| カラム名        | データ型                      | NOT NULL | キー    | 初期値             | AUTO INCREMENT |
+| ------------     | ---------------------------- | ------- | ------- | ----------------- | -------------- |
+| id               | BIGINT UNSIGNED              | YES     | PRIMARY |                   | YES            |
+| name             | VARCHAR(50)                  | YES     |         |                   |                |
+| email            | VARCHAR(255)                 | YES     | UNIQUE  |                   |                |
+| password         | VARCHAR(100)                 | YES     |         |                   |                |
+| role             | ENUM('guest','user','admin') | YES     |         | user              |                |
+| created_at       | TIMESTAMP                    | NO      |         |                   |                |
+| updated_at       | TIMESTAMP                    | NO      |         |                   |                |
 
-※ `password`にはハッシュ値が入る
+※ `password`にはハッシュ値が入る  
 
 #### 2. user_learning_progressテーブル
-| カラム名          | データ型          | NOT NULL | キー            | 初期値             | AUTO INCREMENT |
-| ------------------ | ---------------- | ------- | ---------------- | ----------------- | -------------- |
-| id                 | BIGINT UNSIGNED  | YES     | PRIMARY          |                   | YES            |
-| user_id            | BIGINT UNSIGNED  | YES     | FOREIGN, UNIQUE  |                   |                |
-| curriculum_id      | BIGINT UNSIGNED  | YES     | FOREIGN, UNIQUE  |                   |                |
-| status             | VARCHAR(30)      | YES     | ENUM             | not_started       |                |
-| created_at         | TIMESTAMP        | NO      |                  |                   |                |
-| updated_at         | TIMESTAMP        | NO      |                  |                   |                |
+| カラム名          | データ型                          | NOT NULL | キー            | 初期値             | AUTO INCREMENT |
+| ------------------ | -------------------------------- | ------- | ---------------- | ----------------- | -------------- |
+| id                 | BIGINT UNSIGNED                  | YES     | PRIMARY          |                   | YES            |
+| user_id            | BIGINT UNSIGNED                  | YES     | FOREIGN, UNIQUE  |                   |                |
+| curriculum_id      | BIGINT UNSIGNED                  | YES     | FOREIGN, UNIQUE  |                   |                |
+| status             | ENUM('not_started','completed')  | YES     |                  | not_started       |                |
+| created_at         | TIMESTAMP                        | NO      |                  |                   |                |
+| updated_at         | TIMESTAMP                        | NO      |                  |                   |                |
 
 ※ 一意制約について  
 本テーブルでは`user_id`と`curriculum_step_id`を複合一意制約として定義する
-
-※ ENUM制約について
-`not_started`と`completed`の2値を登録する形とする
 
 ※ 外部キー制約について
 1. `user_id`は`users.id`を参照する外部キー  
@@ -109,17 +107,14 @@ Figmaを用いて実施。
 （`NO ACTION`相当。MySQLのデフォルト設定とする）
 
 #### 5. household_categoriesテーブル
-| カラム名        | データ型          | NOT NULL | キー        | 初期値             | AUTO INCREMENT |
-| ------------     | ---------------- | ------- | ------------ | ----------------- | -------------- |
-| id               | BIGINT UNSIGNED  | YES     | PRIMARY      |                   | YES            |
-| name             | VARCHAR(50)      | YES     | UNIQUE       |                   |                |
-| type             | VARCHAR(30)      | YES     | ENUM, UNIQUE |                   |                |
-| icon             | VARCHAR(50)      | YES     |              |                   |                |
-| created_at       | TIMESTAMP        | NO      |              |                   |                |
-| updated_at       | TIMESTAMP        | NO      |              |                   |                |
-
-※ ENUM制約について  
-`income`と`expense`の2値を登録する形とする
+| カラム名        | データ型                  | NOT NULL | キー        | 初期値             | AUTO INCREMENT |
+| ------------     | ------------------------ | ------- | ------------ | ----------------- | -------------- |
+| id               | BIGINT UNSIGNED          | YES     | PRIMARY      |                   | YES            |
+| name             | VARCHAR(50)              | YES     | UNIQUE       |                   |                |
+| type             | ENUM('income','expense') | YES     | UNIQUE       |                   |                |
+| icon             | VARCHAR(50)              | YES     |              |                   |                |
+| created_at       | TIMESTAMP                | NO      |              |                   |                |
+| updated_at       | TIMESTAMP                | NO      |              |                   |                |
 
 ※ UNIQUE制約について
 `name`と`type`の複合制約として定義する
